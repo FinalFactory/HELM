@@ -45,6 +45,9 @@ internal sealed class LinuxProcessGpuSource : IProcessMetricSource, IDisposable
     private readonly DrmClientUsage _usage = new();
     private readonly Dictionary<ClientKey, ClientState> _clients = [];
     private readonly HashSet<SharedClient> _seenThisRead = [];
+    // Reused sorted PID list so shared DRM clients (SCM_RIGHTS) deterministically credit the lowest PID regardless
+    // of /proc filesystem enumeration order.
+    private int[] _sortedPids = [];
     // Utilization of one process per (device, engine), summed over its clients.
     private int[] _cellDevice = new int[16];
     private int[] _cellEngine = new int[16];
@@ -79,8 +82,17 @@ internal sealed class LinuxProcessGpuSource : IProcessMetricSource, IDisposable
         {
             _index.Refresh(TimeSpan.FromSeconds(0.5));
             var now = _timestamp();
-            foreach (var scan in _index.Processes.Values)
+            var count = _index.Processes.Count;
+            if (_sortedPids.Length < count)
             {
+                _sortedPids = new int[count];
+            }
+
+            _index.Processes.Keys.CopyTo(_sortedPids, 0);
+            Array.Sort(_sortedPids, 0, count);
+            for (var i = 0; i < count; i++)
+            {
+                var scan = _index.Processes[_sortedPids[i]];
                 if (!scan.Readable || scan.HasProprietaryGpuDevice)
                 {
                     continue;

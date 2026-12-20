@@ -488,10 +488,12 @@ public sealed class ProcessTrackerTests(ITestOutputHelper output)
         }
 
         using var tracker = Create(logicalProcessors: 1, interval: TimeSpan.Zero);
+        using var readerStarted = new ManualResetEventSlim();
         using var stop = new CancellationTokenSource();
         var checkedSnapshots = 0;
         var reader = Task.Run(() =>
         {
+            readerStarted.Set();
             while (!stop.IsCancellationRequested)
             {
                 var snapshot = tracker.Latest;
@@ -507,11 +509,12 @@ public sealed class ProcessTrackerTests(ITestOutputHelper output)
                     Assert.Equal(cpu, process.CpuPercent);
                 }
 
-                checkedSnapshots++;
+                Interlocked.Increment(ref checkedSnapshots);
             }
         });
 
-        for (var i = 1; i <= 200; i++)
+        Assert.True(readerStarted.Wait(TimeSpan.FromSeconds(5)));
+        for (var i = 1; i <= 200 || Volatile.Read(ref checkedSnapshots) == 0; i++)
         {
             for (var p = 0; p < _source.Processes.Count; p++)
             {
@@ -519,11 +522,19 @@ public sealed class ProcessTrackerTests(ITestOutputHelper output)
             }
 
             Advance(tracker, 1);
+            if (i > 200)
+            {
+                Thread.Yield();
+                if (i > 10_000)
+                {
+                    break;
+                }
+            }
         }
 
         await stop.CancelAsync();
         await reader;
-        Assert.True(checkedSnapshots > 0);
+        Assert.True(Volatile.Read(ref checkedSnapshots) > 0);
     }
 
     [Fact]

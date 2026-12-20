@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Helm.Platform;
 
 namespace Helm.Runtime;
 
@@ -128,6 +129,12 @@ public sealed class SelfAccounting : IDisposable
     {
         // Refresh drops the cached values; the Process object itself is kept to avoid a handle per query.
         _process!.Refresh();
-        return ((ulong)Math.Max(0, _process.PrivateMemorySize64), (ulong)Math.Max(0, _process.WorkingSet64));
+        var privateBytes = (ulong)Math.Max(0, _process.PrivateMemorySize64);
+        if (privateBytes == 0)
+        {
+            privateBytes = HelmPlatform.ReadOwnPrivateMemoryBytes();
+        }
+
+        return (privateBytes, (ulong)Math.Max(0, _process.WorkingSet64));
     }
 }

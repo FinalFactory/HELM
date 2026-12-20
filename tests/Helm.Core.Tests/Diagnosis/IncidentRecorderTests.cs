@@ -410,6 +410,7 @@ public sealed class IncidentRecorderTests(ITestOutputHelper output) : IDisposabl
         var recorder = new IncidentRecorder(new IncidentRecorderOptions
         {
             HangDetector = detector,
+            HangDetection = false,
             HangPollInterval = TimeSpan.FromMilliseconds(10),
             HangReportAfter = TimeSpan.Zero,
         });
@@ -423,6 +424,11 @@ public sealed class IncidentRecorderTests(ITestOutputHelper output) : IDisposabl
             {
             }
         };
+
+        // Enable hang detection only after the handler is attached so the polling thread cannot record and finish
+        // the incident before we subscribe.
+        recorder.Configure(TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(500),
+            hangDetection: true);
 
         using var configured = new ManualResetEventSlim();
         lock (callerLock)

@@ -171,6 +171,8 @@ public class GpuInstanceNamesTests
         var names = Enumerable.Range(0, 1000).Select(static i => Engine(i, i % 40)).ToArray();
         var cache = new EngineNameCache();
         Pass(cache, names);
+        // Second pass warms up the cache-hit code path before measuring steady-state allocations.
+        Pass(cache, names);
 
         var before = GC.GetAllocatedBytesForCurrentThread();
         for (var pass = 0; pass < 10; pass++)

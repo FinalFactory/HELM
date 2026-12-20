@@ -123,9 +123,13 @@ public class WindowsCpuSourceTests(ITestOutputHelper output)
         }
 
         Assert.True(sumWithout < sumWith, "KernelTime appears to exclude DPC and interrupt time");
-        // Observed: K+U is within about 0.6 s of the time since boot (a constant offset from early boot), while the
-        // DPC and interrupt time on top was hundreds of seconds per processor after 7 hours of uptime.
-        Assert.True(sumWithout < sumDpcInterrupt / 10, "KernelTime + UserTime is far from the time since boot");
+        // Observed on physical hardware: K+U is close to the time since boot, while DPC+INT is much larger after
+        // hours of uptime. On freshly booted VMs, hypervisor time steal can widen the offset relative to a small D+I,
+        // so only check the tight ratio once uptime is substantial (> 10 min).
+        if (now > 600UL * 10_000_000)
+        {
+            Assert.True(sumWithout < sumDpcInterrupt / 10, "KernelTime + UserTime is far from the time since boot");
+        }
     }
 
     /// <summary>

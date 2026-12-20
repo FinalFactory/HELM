@@ -223,10 +223,16 @@ public sealed class LinuxActivityLiveTests(ITestOutputHelper output)
         output.WriteLine(string.Join(Environment.NewLine, services.Diagnostics));
         Assert.Contains(metrics, m => m.Fields == ProcessFields.Network);
         Assert.True(services.Has<INetworkConnectionSource>());
-        // No DRM device in the container; a firewall only if nft/ufw/firewalld happen to be installed.
-        Assert.Equal(Directory.Exists("/sys/class/drm") &&
-            Directory.EnumerateFileSystemEntries("/sys/class/drm", "renderD*").Any(),
-            metrics.Any(m => m.Fields == ProcessFields.Gpu));
+        // GPU source is registered whenever /sys/class/drm exposes a DRM device node (card* or renderD*).
+        var hasDrm = Directory.Exists("/sys/class/drm") &&
+            Directory.EnumerateFileSystemEntries("/sys/class/drm").Any(entry =>
+            {
+                var name = Path.GetFileName(entry);
+                return (name.StartsWith("renderD", StringComparison.Ordinal) ||
+                        name.StartsWith("card", StringComparison.Ordinal)) &&
+                    !name.Contains('-', StringComparison.Ordinal);
+            });
+        Assert.Equal(hasDrm, metrics.Any(m => m.Fields == ProcessFields.Gpu));
         Assert.True(services.Has<IFirewall>() ||
             services.Diagnostics.Any(d => d.StartsWith("Firewall:", StringComparison.Ordinal)));
     }

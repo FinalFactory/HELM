@@ -98,14 +98,16 @@ internal static partial class PeerCredentials
     [SupportedOSPlatform("windows")]
     private static PeerIdentity? TryGetWindows(Socket socket, out string? problem)
     {
-        var output = new byte[4];
-        if (socket.IOControl(SioAfUnixGetPeerPid, null, output) < 4)
+        // afunix.sys expects sizeof(ULONG) (4 bytes), and on some Windows builds returns 0 in lpcbBytesReturned
+        // while still writing the peer PID into the output buffer (and accepts 8 bytes on 64-bit).
+        var output = new byte[8];
+        var returned = socket.IOControl(SioAfUnixGetPeerPid, null, output);
+        var pid = BitConverter.ToInt32(output);
+        if (pid <= 0)
         {
-            problem = "SIO_AF_UNIX_GETPEERPID returned too few bytes";
+            problem = $"SIO_AF_UNIX_GETPEERPID returned {returned} bytes (pid {pid})";
             return null;
         }
-
-        var pid = BitConverter.ToInt32(output);
         using var process = OpenProcess(ProcessQueryLimitedInformation, false, (uint)pid);
         if (process.IsInvalid)
         {

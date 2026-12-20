@@ -55,6 +55,13 @@ public class GpuPerfDataProviderTests(ITestOutputHelper output)
             }
         }
 
+        if (GpuPerfDataProvider.Probe() is { } probeReason)
+        {
+            output.WriteLine($"No WDDM 2.4+ adapter perf data on this machine ({probeReason}); skipping temperature assertion.");
+            Assert.NotEmpty(harness.Status.Diagnostics);
+            return;
+        }
+
         Assert.True(temperatures > 0, "no GPU reports a temperature: " + string.Join("; ", harness.Status.Diagnostics));
     }
 

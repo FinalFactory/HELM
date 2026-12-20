@@ -21,12 +21,18 @@ public class SensorModuleRegistrationTests
             Assert.Equal(EnergyMeterProvider.Probe() is null, modules.ContainsKey("windows.emi"));
             Assert.Equal(GpuPerfDataProvider.Probe() is null, modules.ContainsKey("windows.gpu.sensors"));
 
-            // The development machine has both.
-            Assert.Equal("CPU power (Energy Meter Interface)", modules["windows.emi"].Name);
-            Assert.Equal("GPU temperature and fan (Windows)", modules["windows.gpu.sensors"].Name);
-            Assert.True(modules["windows.emi"].DefaultEnabled);
-            Assert.Contains("windows.emi", names);
-            Assert.Contains("windows.gpu.sensors", names);
+            if (modules.TryGetValue("windows.emi", out var emi))
+            {
+                Assert.Equal("CPU power (Energy Meter Interface)", emi.Name);
+                Assert.True(emi.DefaultEnabled);
+                Assert.Contains("windows.emi", names);
+            }
+
+            if (modules.TryGetValue("windows.gpu.sensors", out var gpuSensors))
+            {
+                Assert.Equal("GPU temperature and fan (Windows)", gpuSensors.Name);
+                Assert.Contains("windows.gpu.sensors", names);
+            }
         }
         finally
         {

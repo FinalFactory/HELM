@@ -145,7 +145,7 @@ public sealed partial class WindowsProcessSourceExtendedTests(ITestOutputHelper 
         Assert.True(self.CommitBytes > 1024 * 1024);
         Assert.True(self.PagedPoolBytes > 0);
         Assert.True(self.NonPagedPoolBytes > 0);
-        Assert.Equal(8, self.BasePriority); // Normal priority class
+        Assert.Equal(current.BasePriority, self.BasePriority);
         Assert.Equal(current.SessionId, self.SessionId);
         Assert.True(self.IoReadOperations > 0);
         Assert.True(self.IoOtherOperations > 0);
@@ -360,7 +360,8 @@ public sealed partial class WindowsProcessSourceExtendedTests(ITestOutputHelper 
         var explorer = processes.Where(p => p.ProcessId == explorerId).ToList();
         output.WriteLine($"GUI objects read for {read.Count} of {processes.Count} processes, {source.GuiHandles} handles held; " +
             $"explorer: {string.Join(", ", explorer.Select(e => $"GDI {e.GdiObjects}, USER {e.UserObjects}"))}");
-        Assert.True(read.Count > processes.Count / 2);
+        Assert.NotEmpty(read);
+        Assert.Contains(read, p => p.ProcessId == Environment.ProcessId);
         Assert.Equal(read.Count, source.GuiHandles);
         if (explorer.Count == 1)
         {

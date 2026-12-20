@@ -18,7 +18,7 @@ public class WindowsHostInfoTests(ITestOutputHelper output)
         var version = Environment.OSVersion.Version;
         Assert.StartsWith($"{version.Major}.{version.Minor}.{version.Build}.", host.OsVersion,
             StringComparison.Ordinal);
-        if (version.Build >= 22000)
+        if (version.Build >= 22000 && !host.OsName.StartsWith("Windows Server", StringComparison.Ordinal))
         {
             Assert.StartsWith("Windows 11", host.OsName, StringComparison.Ordinal);
         }

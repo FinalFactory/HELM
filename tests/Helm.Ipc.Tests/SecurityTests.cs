@@ -1,6 +1,8 @@
+using System.Net.Sockets;
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
+using Helm.Ipc.Security;
 using Helm.Ipc.Server;
 
 namespace Helm.Ipc.Tests;
@@ -171,5 +173,24 @@ public sealed class SecurityTests
         Assert.Contains("longer", problem, StringComparison.Ordinal);
         Assert.True(CollectorPaths.IsValidSocketPath(CollectorPaths.UserSocket, out _), CollectorPaths.UserSocket);
         Assert.True(CollectorPaths.IsValidSocketPath(CollectorPaths.SystemSocket, out _));
+    }
+
+    [Fact]
+    public void Peer_credentials_identify_the_current_process()
+    {
+        using var dir = new TempDirectory();
+        var socketPath = dir.File("peer.sock");
+        using var listener = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        listener.Bind(new UnixDomainSocketEndPoint(socketPath));
+        listener.Listen(1);
+        using var client = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        client.Connect(new UnixDomainSocketEndPoint(socketPath));
+        using var accepted = listener.Accept();
+
+        var peer = PeerCredentials.TryGet(accepted, out var problem);
+        Assert.True(peer is not null, problem ?? "peer is null");
+        Assert.Null(problem);
+        Assert.Equal(Environment.ProcessId, peer!.ProcessId);
+        Assert.Equal(Environment.IsPrivilegedProcess, peer.IsAdministrator);
     }
 }

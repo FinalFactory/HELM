@@ -29,6 +29,12 @@ public sealed class WindowsGpuProcessSourceTests(ITestOutputHelper output)
                 $"  {pid,6} {Name(pid),-28} {m.GpuPercent,6:F2} % {m.GpuEngine ?? "-",-14} dedicated {m.GpuDedicatedBytes / 1048576.0,8:F1} MiB shared {m.GpuSharedBytes / 1048576.0,8:F1} MiB"));
         }
 
+        if (!Helm.Platform.Windows.Providers.GpuAdapters.Enumerate().Any(static a => a.IsHardware && a.IdKind == Helm.Platform.Windows.Providers.GpuIdKind.Pci))
+        {
+            output.WriteLine("No PCI hardware GPU on this machine; skipping non-empty GPU process assertion.");
+            return;
+        }
+
         Assert.NotEmpty(metrics);
         Assert.All(metrics.Values, m =>
         {

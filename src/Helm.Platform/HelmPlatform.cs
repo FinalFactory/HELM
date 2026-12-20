@@ -30,6 +30,13 @@ public static class HelmPlatform
         return PlatformBuilder.Build(new UnsupportedPlatform());
     }
 
+    /// <summary>
+    /// Platform fallback for the current process's private memory when .NET's <c>Process.PrivateMemorySize64</c> is
+    /// unimplemented (macOS returns 0; <c>proc_pid_rusage</c> provides <c>ri_phys_footprint</c>).
+    /// </summary>
+    public static ulong ReadOwnPrivateMemoryBytes() =>
+        OperatingSystem.IsMacOS() ? MacOSPlatform.ReadOwnPrivateMemoryBytes() : 0;
+
     private sealed class UnsupportedPlatform : IPlatformBackend
     {
         public string Name => "unsupported";

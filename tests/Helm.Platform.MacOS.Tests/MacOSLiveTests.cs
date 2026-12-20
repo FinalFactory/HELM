@@ -13,7 +13,15 @@ public sealed class MacOSLiveTests
     {
         using var services = PlatformBuilder.Build(new MacOSPlatform());
 
-        Assert.Empty(services.Diagnostics);
+        // Core sources must register cleanly; informational notices about macOS features without public APIs
+        // (per-process GPU/network, hang detection, service control, Login Items) are expected.
+        Assert.DoesNotContain(services.Diagnostics, d =>
+            d.StartsWith("Host information not available", StringComparison.Ordinal) ||
+            d.StartsWith("CPU times not available", StringComparison.Ordinal) ||
+            d.StartsWith("Memory statistics not available", StringComparison.Ordinal) ||
+            d.StartsWith("Disk statistics not available", StringComparison.Ordinal) ||
+            d.StartsWith("Network statistics not available", StringComparison.Ordinal) ||
+            d.StartsWith("Processes not available", StringComparison.Ordinal));
         Assert.True(services.Has<ICpuSource>());
         Assert.True(services.Has<IMemorySource>());
         Assert.True(services.Has<IDiskSource>());

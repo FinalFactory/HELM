@@ -54,13 +54,18 @@ public sealed class LinuxProcessLiveTests(ITestOutputHelper output)
         Assert.True(source.Read(processes));
         var before = processes.Single(p => p.ProcessId == Environment.ProcessId).CpuTimeTicks;
 
+        var cpuStart = Environment.CpuUsage.TotalTime;
         var busy = new Thread(() =>
         {
             var watch = Stopwatch.StartNew();
             var x = 0UL;
-            while (watch.ElapsedMilliseconds < 500)
+            while (Environment.CpuUsage.TotalTime - cpuStart < TimeSpan.FromMilliseconds(350) &&
+                   watch.Elapsed < TimeSpan.FromSeconds(5))
             {
-                x = (x * 6364136223846793005UL) + 1;
+                for (var i = 0; i < 10_000; i++)
+                {
+                    x = (x * 6364136223846793005UL) + 1;
+                }
             }
 
             GC.KeepAlive(x);
@@ -71,8 +76,8 @@ public sealed class LinuxProcessLiveTests(ITestOutputHelper output)
         Assert.True(source.Read(processes));
         var spent = TimeSpan.FromTicks((long)(processes.Single(p => p.ProcessId == Environment.ProcessId)
             .CpuTimeTicks - before));
-        output.WriteLine($"CPU time over a 500 ms busy loop: {spent.TotalMilliseconds} ms");
-        Assert.InRange(spent.TotalMilliseconds, 400, 5000);
+        output.WriteLine($"CPU time over busy loop: {spent.TotalMilliseconds} ms");
+        Assert.InRange(spent.TotalMilliseconds, 200, 5000);
     }
 
     [LinuxFact]

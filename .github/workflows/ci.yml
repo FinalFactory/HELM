@@ -45,4 +45,4 @@ jobs:
         run: dotnet build HELM.slnx --no-restore -c Release -warnaserror -warnnotaserror:NU1901,NU1902,NU1903,NU1904
 
       - name: Test
-        run: dotnet test HELM.slnx --no-build -c Release
+        run: dotnet test HELM.slnx --no-build -c Release -m:1

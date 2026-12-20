@@ -23,6 +23,13 @@ public sealed class MacOSPlatform : IPlatformBackend
 
     public string Name => "macos";
 
+    /// <summary>
+    /// Current process physical footprint (<c>ri_phys_footprint</c>), matching Activity Monitor's "Memory", or 0 when
+    /// unavailable. Used by self-accounting because .NET's <c>Process.PrivateMemorySize64</c> returns 0 on macOS.
+    /// </summary>
+    public static ulong ReadOwnPrivateMemoryBytes() =>
+        Processes.MacProcessInfo.TryReadRusage(Environment.ProcessId, out var rusage) ? rusage.PhysicalFootprint : 0;
+
     public void Configure(PlatformBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);

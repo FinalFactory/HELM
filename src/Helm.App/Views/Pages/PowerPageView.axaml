@@ -1,0 +1,232 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Helm.App.ViewModels.Pages"
+             xmlns:perf="using:Helm.App.ViewModels.Performance"
+             xmlns:perfViews="using:Helm.App.Views.Performance"
+             xmlns:graphs="using:Helm.App.Graphs"
+             x:Class="Helm.App.Views.Pages.PowerPageView"
+             x:DataType="pages:PowerPageViewModel">
+  <!--
+    Measured draw (partial total) beside the battery; CPU clock and package power on the shared time axis; GPU power;
+    every other power and energy sensor. Empty states explain what would be shown and where it comes from.
+  -->
+  <ScrollViewer x:Name="PowerScroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="12" Margin="14">
+      <Border x:Name="NoPowerPanel" Classes="panel" Padding="14,12" IsVisible="{Binding HasNoPowerSensors}">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="micro" Text="NO POWER SENSORS" />
+          <TextBlock Classes="secondary" Text="{Binding NoPowerText}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+        <!-- Measured draw: the sum of CPU package and GPU board power, labelled as partial. -->
+        <Panel>
+          <Border x:Name="DrawPanel" Classes="panel" Padding="14,12,14,14">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="micro" Text="{Binding TotalLabel}" />
+              <StackPanel IsVisible="{Binding HasSources}" Spacing="10">
+                <StackPanel Spacing="2">
+                  <TextBlock x:Name="TotalText" Classes="value" FontSize="{StaticResource Helm.FontSize.Headline}"
+                             TextWrapping="NoWrap"><Run Text="{Binding TotalValue}" /><Run Text=" "
+                      FontSize="{StaticResource Helm.FontSize.Small}" /><Run Text="{Binding TotalUnit}"
+                      FontSize="{StaticResource Helm.FontSize.Small}" FontWeight="Normal"
+                      Foreground="{StaticResource Helm.Brush.Text.Muted}" /></TextBlock>
+                  <TextBlock x:Name="TotalNoteText" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                             Text="{Binding TotalNote}" TextWrapping="Wrap" />
+                </StackPanel>
+                <ItemsControl x:Name="SourceList" ItemsSource="{Binding Sources}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Spacing="8" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="perf:PowerSourceViewModel">
+                      <StackPanel Spacing="4">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                          <TextBlock TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
+                            <Run Text="{Binding Label}" />
+                            <Run Text="{Binding Sensor.Name}" FontSize="{StaticResource Helm.FontSize.Small}"
+                                 Foreground="{StaticResource Helm.Brush.Text.Muted}" />
+                          </TextBlock>
+                          <TextBlock Grid.Column="1" Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}"
+                                     Text="{Binding Value}" />
+                        </Grid>
+                        <graphs:InlineBar Fraction="{Binding Fraction}" Fill="{Binding Fill}" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+              <TextBlock x:Name="NoSourcesText" Classes="secondary" Text="{Binding NoSourcesText}" TextWrapping="Wrap"
+                         IsVisible="{Binding !HasSources}" />
+            </StackPanel>
+          </Border>
+          <Path Data="M0.5,9 L0.5,0.5 L9,0.5" Stroke="{StaticResource Helm.Brush.Accent}" StrokeThickness="1"
+                HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False" />
+          <Path Data="M0,8.5 L8.5,8.5 L8.5,0" Stroke="{StaticResource Helm.Brush.Accent}" StrokeThickness="1"
+                HorizontalAlignment="Right" VerticalAlignment="Bottom" IsHitTestVisible="False" />
+        </Panel>
+
+        <!-- Batteries and UPS units, or why there are none. -->
+        <Border x:Name="BatteryPanel" Grid.Column="1" Classes="panel" Padding="14,12,14,14">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="micro" Text="BATTERY" />
+            <ItemsControl x:Name="BatteryList" ItemsSource="{Binding Batteries}" IsVisible="{Binding HasBattery}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="16" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="perf:BatteryViewModel">
+                  <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                      <StackPanel Spacing="2">
+                        <TextBlock Classes="value" FontSize="{StaticResource Helm.FontSize.Headline}"
+                                   TextWrapping="NoWrap"><Run Text="{Binding LevelValue}" /><Run Text=" "
+                            FontSize="{StaticResource Helm.FontSize.Small}" /><Run Text="{Binding LevelUnit}"
+                            FontSize="{StaticResource Helm.FontSize.Small}" FontWeight="Normal"
+                            Foreground="{StaticResource Helm.Brush.Text.Muted}" /></TextBlock>
+                        <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                                   Text="{Binding Name}" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Classes="mono secondary" FontSize="{StaticResource Helm.FontSize.Small}"
+                                 Text="{Binding StateText}" VerticalAlignment="Top" Margin="0,8,0,0" />
+                    </Grid>
+                    <graphs:InlineBar Classes="level" Classes.warn="{Binding IsLow}"
+                                      Classes.crit="{Binding IsCritical}" Fraction="{Binding LevelFraction}" Height="4" />
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="20,20" ColumnSpacing="12">
+                      <TextBlock Classes="secondary" Text="Power" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}"
+                                 Text="{Binding PowerText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                      <TextBlock Grid.Row="1" Classes="secondary" Text="Time remaining" VerticalAlignment="Center" />
+                      <TextBlock Grid.Row="1" Grid.Column="1" Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}"
+                                 Text="{Binding TimeText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Others}" IsVisible="{Binding HasOthers}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="perf:SensorRowViewModel">
+                          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Height="20">
+                            <TextBlock Classes="secondary" Text="{Binding Name}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                                       Text="{Binding Value}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel x:Name="NoBatteryPanel" Spacing="6" IsVisible="{Binding !HasBattery}">
+              <TextBlock FontSize="{StaticResource Helm.FontSize.Title}" FontWeight="Medium"
+                         Text="{Binding NoBatteryTitle}" />
+              <TextBlock Classes="secondary" Text="{Binding NoBatteryText}" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- CPU clock against package power: two graphs, one unit each, on the shared axis and cursor. -->
+      <Border x:Name="ClockPowerPanel" Classes="panel" Padding="14,12,14,14" IsVisible="{Binding HasCpuGraphs}">
+        <StackPanel Spacing="10">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <TextBlock Classes="micro muted" Text="TIME AXIS" VerticalAlignment="Center" />
+              <StackPanel Orientation="Horizontal">
+                <Button x:Name="LogButton" Classes="flat segment first" Classes.active="{Binding Context.IsLogarithmic}"
+                        Command="{Binding Context.SetLogarithmicCommand}" Content="Log" />
+                <Button x:Name="LinearButton" Classes="flat segment last"
+                        Classes.active="{Binding !Context.IsLogarithmic}"
+                        Command="{Binding Context.SetLinearCommand}" Content="Linear" />
+              </StackPanel>
+            </StackPanel>
+            <TextBlock Classes="micro" Text="CPU · CLOCK VS PACKAGE POWER" VerticalAlignment="Center" />
+          </DockPanel>
+          <StackPanel IsVisible="{Binding CpuPower, Converter={x:Static ObjectConverters.IsNotNull}}" Spacing="6">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Right" Classes="mono"><Run Text="{Binding CpuPower.Value}" /><Run Text=" " /><Run
+                  Text="{Binding CpuPower.Unit}" Foreground="{StaticResource Helm.Brush.Text.Muted}" /></TextBlock>
+              <TextBlock Classes="micro muted" Text="PACKAGE POWER" VerticalAlignment="Center" />
+            </DockPanel>
+            <graphs:TimeGraph x:Name="CpuPowerGraph" Height="140" History="{Binding Context.History}"
+                              Sensor="{Binding CpuPower.GraphSensor}" Now="{Binding Context.Now}"
+                              Axis="{Binding Context.Axis}" CursorModel="{Binding Context.Cursor}"
+                              MetricColor="{Binding CpuPower.Color}" Minimum="0" GridDivisions="2"
+                              ShowTickLabels="False" ShowValueLabels="False" ValueFormat="{Binding CpuPower.ValueFormat}" />
+          </StackPanel>
+          <StackPanel IsVisible="{Binding CpuClock, Converter={x:Static ObjectConverters.IsNotNull}}" Spacing="6">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Right" Classes="mono"><Run Text="{Binding CpuClock.Value}" /><Run Text=" " /><Run
+                  Text="{Binding CpuClock.Unit}" Foreground="{StaticResource Helm.Brush.Text.Muted}" /></TextBlock>
+              <TextBlock Classes="micro muted" Text="AVERAGE CLOCK" VerticalAlignment="Center" />
+            </DockPanel>
+            <graphs:TimeGraph x:Name="CpuClockGraph" Height="140" History="{Binding Context.History}"
+                              Sensor="{Binding CpuClock.GraphSensor}" Now="{Binding Context.Now}"
+                              Axis="{Binding Context.Axis}" CursorModel="{Binding Context.Cursor}"
+                              MetricColor="{Binding CpuClock.Color}" Minimum="0" GridDivisions="2"
+                              ShowValueLabels="False" ValueFormat="{Binding CpuClock.ValueFormat}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <ItemsControl x:Name="GpuPowerList" ItemsSource="{Binding GpuPower}" IsVisible="{Binding HasGpuPower}"
+                    Margin="0,0,0,-12">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="{Binding GpuColumns}" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="perf:GraphPanelViewModel">
+            <perfViews:GraphPanel Margin="0,0,12,12" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Border x:Name="OtherPowerPanel" Classes="panel" IsVisible="{Binding HasOtherPower}">
+        <StackPanel>
+          <TextBlock Classes="micro" Text="OTHER POWER SENSORS · NOT IN THE TOTAL" Margin="14,12,14,8" />
+          <Border Classes="tablehead">
+            <Grid ColumnDefinitions="*,140,96,110" ColumnSpacing="12">
+              <TextBlock Text="SENSOR" />
+              <TextBlock Grid.Column="1" Text="PROVIDER" />
+              <TextBlock Grid.Column="2" Text="COST" />
+              <TextBlock Grid.Column="3" Text="VALUE" HorizontalAlignment="Right" />
+            </Grid>
+          </Border>
+          <ItemsControl x:Name="OtherPowerList" ItemsSource="{Binding OtherPower}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="perf:SensorRowViewModel">
+                <perfViews:SensorRowView />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="EnergyPanel" Classes="panel" IsVisible="{Binding HasEnergy}">
+        <StackPanel>
+          <TextBlock Classes="micro" Text="ENERGY COUNTERS" Margin="14,12,14,8" />
+          <Border Classes="tablehead">
+            <Grid ColumnDefinitions="*,140,96,110" ColumnSpacing="12">
+              <TextBlock Text="SENSOR" />
+              <TextBlock Grid.Column="1" Text="PROVIDER" />
+              <TextBlock Grid.Column="2" Text="COST" />
+              <TextBlock Grid.Column="3" Text="VALUE" HorizontalAlignment="Right" />
+            </Grid>
+          </Border>
+          <ItemsControl x:Name="EnergyList" ItemsSource="{Binding Energy}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="perf:SensorRowViewModel">
+                <perfViews:SensorRowView />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

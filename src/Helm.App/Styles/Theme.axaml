@@ -1,0 +1,389 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:graphs="using:Helm.App.Graphs">
+  <!--
+    HELM restyling on top of Fluent (spec section 4): dark, hairlines instead of boxes, 2 px radius, upper-case
+    letter-spaced micro labels, mono tabular digits for values. These styles come after FluentTheme, so for the same
+    property they win over Fluent's state styles.
+  -->
+
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Base}" />
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Primary}" />
+    <Setter Property="FontFamily" Value="{StaticResource Helm.Font.Sans}" />
+    <Setter Property="FontSize" Value="{StaticResource Helm.FontSize.Body}" />
+  </Style>
+
+  <!--
+    Keyboard focus ring (spec section 4 rule 2: selection, focus and "now" share the accent). Fluent's default ring is
+    drawn in the primary text colour; this one uses the shared accent brush, which the window recolours when the
+    accent changes in Settings → Display. The thin inner line keeps the ring readable on accent-coloured content.
+  -->
+  <!-- Text roles -->
+  <Style Selector="TextBlock.micro">
+    <Setter Property="FontSize" Value="{StaticResource Helm.FontSize.Micro}" />
+    <Setter Property="LetterSpacing" Value="{StaticResource Helm.LetterSpacing.Micro}" />
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Secondary}" />
+  </Style>
+  <Style Selector="TextBlock.muted">
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Muted}" />
+  </Style>
+  <Style Selector="TextBlock.secondary">
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Secondary}" />
+  </Style>
+  <Style Selector="TextBlock.mono">
+    <Setter Property="FontFamily" Value="{StaticResource Helm.Font.Mono}" />
+  </Style>
+  <Style Selector="TextBlock.value">
+    <Setter Property="FontFamily" Value="{StaticResource Helm.Font.Mono}" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+
+  <!-- Panels: hairline frame on the panel colour. -->
+  <Style Selector="Border.panel">
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Panel}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Helm.Brush.Line}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Helm.Radius}" />
+  </Style>
+
+  <!-- Inline input (search, filter): the frame is drawn by the surrounding Border. -->
+  <Style Selector="TextBox.bare">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Primary}" />
+    <Setter Property="CaretBrush" Value="{StaticResource Helm.Brush.Accent}" />
+    <Setter Property="SelectionBrush" Value="#334FD1E0" />
+  </Style>
+  <Style Selector="TextBox.bare /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="TextBox.bare:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="TextBox.bare:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="TextBox.bare:focus">
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Primary}" />
+  </Style>
+  <Style Selector="TextBox.bare /template/ TextBlock#PART_Placeholder">
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Muted}" />
+  </Style>
+  <Style Selector="Border.field">
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Base}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Helm.Brush.Line}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Helm.Radius}" />
+  </Style>
+  <Style Selector="Border.field:focus-within">
+    <Setter Property="BorderBrush" Value="{StaticResource Helm.Brush.Accent}" />
+  </Style>
+
+  <!-- Flat buttons: navigation entries, column headers, segmented toggles. -->
+  <Style Selector="Button.flat">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="{StaticResource Helm.Radius}" />
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Secondary}" />
+    <Setter Property="FontSize" Value="{StaticResource Helm.FontSize.Body}" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="MinHeight" Value="0" />
+  </Style>
+  <Style Selector="Button.flat /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Secondary}" />
+  </Style>
+  <Style Selector="Button.flat:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Primary}" />
+  </Style>
+  <Style Selector="Button.flat:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Primary}" />
+  </Style>
+  <Style Selector="Button.flat:pressed">
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+
+  <!-- Navigation rail entries -->
+  <Style Selector="Button.nav">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="10,0" />
+  </Style>
+  <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Raised}" />
+  </Style>
+  <Style Selector="Button.nav.selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Raised}" />
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Primary}" />
+  </Style>
+  <Style Selector="Button.nav.selected">
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+
+  <Style Selector="Rectangle.navdot">
+    <Setter Property="Width" Value="5" />
+    <Setter Property="Height" Value="5" />
+    <Setter Property="Fill" Value="{StaticResource Helm.Brush.Accent}" />
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Rectangle.navdot.on">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
+  <!-- Status dots: muted until the state is good. -->
+  <Style Selector="Ellipse.state">
+    <Setter Property="Fill" Value="{StaticResource Helm.Brush.Text.Muted}" />
+  </Style>
+  <Style Selector="Ellipse.state.live">
+    <Setter Property="Fill" Value="{StaticResource Helm.Brush.State.Ok}" />
+  </Style>
+
+  <!-- Segmented toggle (Log | Linear) -->
+  <Style Selector="Button.segment">
+    <Setter Property="Padding" Value="12,4" />
+    <Setter Property="FontSize" Value="{StaticResource Helm.FontSize.Small}" />
+  </Style>
+  <Style Selector="Button.segment /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{StaticResource Helm.Brush.Line}" />
+  </Style>
+  <Style Selector="Button.segment.active /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Pressed}" />
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Primary}" />
+  </Style>
+  <Style Selector="Button.segment.first /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="2,0,0,2" />
+  </Style>
+  <Style Selector="Button.segment.last /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderThickness" Value="0,1,1,1" />
+    <Setter Property="CornerRadius" Value="0,2,2,0" />
+  </Style>
+
+  <!-- Column headers of tables -->
+  <Style Selector="Button.header">
+    <Setter Property="FontSize" Value="{StaticResource Helm.FontSize.Micro}" />
+    <Setter Property="LetterSpacing" Value="1.54" />
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Muted}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Button.header /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Muted}" />
+  </Style>
+  <Style Selector="Button.header.sorted /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Primary}" />
+  </Style>
+  <Style Selector="Button.header:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Primary}" />
+  </Style>
+
+  <!-- Table rows: neutral, a raised background for hover and selection, faint separators. -->
+  <Style Selector="ListBox.table">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="ListBox.table ListBoxItem">
+    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Height" Value="31" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="BorderBrush" Value="{StaticResource Helm.Brush.Line.Faint}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ListBox.table ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{StaticResource Helm.Brush.Line.Faint}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="ListBox.table ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Raised}" />
+  </Style>
+  <Style Selector="ListBox.table ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Raised}" />
+  </Style>
+  <Style Selector="ListBox.table ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Raised}" />
+  </Style>
+  <Style Selector="ListBox.table ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Raised}" />
+  </Style>
+  <Style Selector="ListBox.table ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Raised}" />
+  </Style>
+
+  <!-- Thin scroll bars that stay out of the way. -->
+  <Style Selector="ScrollBar:vertical">
+    <Setter Property="Width" Value="8" />
+  </Style>
+
+  <!--
+    Avalonia 12 draws the caption buttons itself when the client area is extended (Win32). HELM's own title bar shows
+    the product name, so the drawn title text is hidden, and so is the extra full-screen button, which leaves exactly
+    the system's minimize / maximize / close (see MainWindow.WindowsCaptionButtonsWidth).
+  -->
+  <Style Selector=":is(Control)#PART_TitleTextPanel">
+    <!-- Its IsVisible is template-bound, which outranks a style; opacity is not. -->
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+  <Style Selector=":is(Control)#PART_FullScreenButton">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+  <!-- Graph controls take their theme colours from the tokens. -->
+  <Style Selector="graphs|TimeGraph">
+    <Setter Property="FontFamily" Value="{StaticResource Helm.Font.Mono}" />
+    <Setter Property="AxisBrush" Value="{StaticResource Helm.Brush.Line}" />
+    <Setter Property="GridBrush" Value="{StaticResource Helm.Brush.Line.Faint}" />
+    <Setter Property="DecadeBrush" Value="{StaticResource Helm.Brush.Bg.Decade}" />
+    <Setter Property="LabelBrush" Value="{StaticResource Helm.Brush.Text.Muted}" />
+    <Setter Property="AccentBrush" Value="{StaticResource Helm.Brush.Accent}" />
+    <Setter Property="CursorBrush" Value="{StaticResource Helm.Brush.Text.Secondary}" />
+    <Setter Property="CursorLabelBackground" Value="{StaticResource Helm.Brush.Bg.Raised}" />
+    <Setter Property="CursorLabelForeground" Value="{StaticResource Helm.Brush.Text.Primary}" />
+    <Setter Property="MarkerBrush" Value="{StaticResource Helm.Brush.State.Warn}" />
+  </Style>
+  <Style Selector="graphs|CoreHeatStrip">
+    <Setter Property="CellBrush" Value="{StaticResource Helm.Brush.Accent}" />
+    <Setter Property="EmptyBrush" Value="{StaticResource Helm.Brush.Line.Faint}" />
+  </Style>
+  <Style Selector="graphs|InlineBar">
+    <Setter Property="Track" Value="{StaticResource Helm.Brush.Line.Faint}" />
+  </Style>
+
+  <!-- State colours for text and status dots: used only when something is wrong (spec: quiet until then). -->
+  <Style Selector="TextBlock.warn">
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.State.Warn}" />
+  </Style>
+  <Style Selector="TextBlock.crit">
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.State.Crit}" />
+  </Style>
+  <Style Selector="Ellipse.state.warn">
+    <Setter Property="Fill" Value="{StaticResource Helm.Brush.State.Warn}" />
+  </Style>
+  <Style Selector="Ellipse.state.crit">
+    <Setter Property="Fill" Value="{StaticResource Helm.Brush.State.Crit}" />
+  </Style>
+
+  <!-- Table header strip and rows drawn with hairlines (lists that are not a ListBox). -->
+  <Style Selector="Border.tablehead">
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="BorderBrush" Value="{StaticResource Helm.Brush.Line}" />
+    <Setter Property="BorderThickness" Value="0,1" />
+  </Style>
+  <Style Selector="Border.tablehead TextBlock">
+    <Setter Property="FontSize" Value="{StaticResource Helm.FontSize.Micro}" />
+    <Setter Property="LetterSpacing" Value="1.54" />
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Muted}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.row">
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="BorderBrush" Value="{StaticResource Helm.Brush.Line.Faint}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+
+  <!-- Device list (Performance): tile-like entries, the selected one raised with an accent edge. -->
+  <Style Selector="ListBox.devices">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="ListBox.devices ListBoxItem">
+    <Setter Property="Padding" Value="12,8,14,8" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="ListBox.devices ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="2,0,0,0" />
+  </Style>
+  <Style Selector="ListBox.devices ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Raised}" />
+  </Style>
+  <Style Selector="ListBox.devices ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Raised}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Helm.Brush.Accent}" />
+  </Style>
+  <Style Selector="ListBox.devices ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Raised}" />
+  </Style>
+  <Style Selector="ListBox.devices ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Raised}" />
+  </Style>
+  <Style Selector="ListBox.devices ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Raised}" />
+  </Style>
+
+  <!-- Small on/off switch (on-demand sensors): a hairline chip, raised and accent-edged when on. -->
+  <Style Selector="ToggleButton.chip">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="FontFamily" Value="{StaticResource Helm.Font.Mono}" />
+    <Setter Property="FontSize" Value="{StaticResource Helm.FontSize.Micro}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="CornerRadius" Value="{StaticResource Helm.Radius}" />
+  </Style>
+  <Style Selector="ToggleButton.chip /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{StaticResource Helm.Brush.Line}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Muted}" />
+  </Style>
+  <Style Selector="ToggleButton.chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Raised}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Helm.Brush.Text.Muted}" />
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Primary}" />
+  </Style>
+  <Style Selector="ToggleButton.chip:pressed">
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+  <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Pressed}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Helm.Brush.Accent}" />
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Primary}" />
+  </Style>
+  <Style Selector="ToggleButton.chip:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Pressed}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Helm.Brush.Accent}" />
+  </Style>
+
+  <!-- A fill level (battery charge): neutral, warning and critical colours only when low. -->
+  <Style Selector="graphs|InlineBar.level">
+    <Setter Property="Fill" Value="{StaticResource Helm.Brush.Text.Secondary}" />
+  </Style>
+  <Style Selector="graphs|InlineBar.level.warn">
+    <Setter Property="Fill" Value="{StaticResource Helm.Brush.State.Warn}" />
+  </Style>
+  <Style Selector="graphs|InlineBar.level.crit">
+    <Setter Property="Fill" Value="{StaticResource Helm.Brush.State.Crit}" />
+  </Style>
+
+  <!-- Flat expander arrow in trees. -->
+  <Style Selector="Button.expander">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="FontFamily" Value="{StaticResource Helm.Font.Mono}" />
+    <Setter Property="FontSize" Value="{StaticResource Helm.FontSize.Micro}" />
+  </Style>
+</Styles>

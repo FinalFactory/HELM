@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=Snap user application autostart helper
+Exec=/usr/bin/snap userd --autostart --user-copy
+Type=Application
+X-GNOME-Autostart-enabled=false

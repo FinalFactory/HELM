@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:alerts="using:Helm.App.ViewModels.Alerts"
+             xmlns:av="using:Helm.App.Views.Alerts"
+             x:Class="Helm.App.Views.Alerts.AlertsFlyout"
+             x:DataType="alerts:AlertCenterViewModel">
+  <!-- The status bar's alert list: firing alerts first, then those that ended recently. -->
+  <Border Classes="overlay" Width="400">
+    <DockPanel>
+      <Border DockPanel.Dock="Top" Padding="14,10" BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="0,0,0,1">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Classes="flat link" Content="Close" Command="{Binding CloseListCommand}" />
+          <TextBlock Classes="micro" Text="ALERTS" VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+      <TextBlock DockPanel.Dock="Top" Classes="muted" Margin="14,12" IsVisible="{Binding IsEmpty}" TextWrapping="Wrap"
+                 Text="No alert has fired. Rules are set in Settings → Alerts." />
+      <ScrollViewer MaxHeight="360" HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl x:Name="AlertList" ItemsSource="{Binding Items}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="alerts:AlertItemViewModel">
+              <Border Padding="14,8" BorderBrush="{StaticResource Helm.Brush.Line.Faint}" BorderThickness="0,0,0,1">
+                <av:AlertItemRow />
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </DockPanel>
+  </Border>
+</UserControl>

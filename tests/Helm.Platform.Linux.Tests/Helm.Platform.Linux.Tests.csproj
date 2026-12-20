@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Helm.Platform.Linux\Helm.Platform.Linux.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Captured procfs/sysfs trees; tests point LinuxPlatformOptions at them so they run on any OS. -->
+    <None Include="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

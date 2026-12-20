@@ -1,0 +1,104 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Helm.App.ViewModels.Pages"
+             x:Class="Helm.App.Views.Pages.StartupPageView"
+             x:DataType="pages:StartupPageViewModel">
+  <!-- System → Startup: programs that start at login, in the common system table, the selected one's full command on the right. -->
+  <UserControl.Styles>
+    <StyleInclude Source="avares://helm/Views/SystemLists/SystemListStyles.axaml" />
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="14">
+    <Border Classes="panel">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10" Margin="14,10">
+          <TextBlock Classes="micro" Text="{Binding Label}" VerticalAlignment="Center" />
+          <TextBlock x:Name="ListCountText" Grid.Column="1" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                     Text="{Binding CountText}" VerticalAlignment="Center" />
+          <Border Grid.Column="2" Classes="field" Height="26" Padding="8,0">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="micro muted" Text="FILTER" LetterSpacing="1.32" VerticalAlignment="Center" />
+              <TextBox x:Name="ListFilterBox" Classes="bare" Width="150" FontSize="{StaticResource Helm.FontSize.Small}"
+                       PlaceholderText="name, command or place" Text="{Binding FilterText}" />
+            </StackPanel>
+          </Border>
+          <Button x:Name="RefreshButton" Grid.Column="3" Classes="flat outline" Content="Refresh"
+                  Command="{Binding RefreshCommand}" />
+        </Grid>
+        <TextBlock DockPanel.Dock="Top" Classes="crit" FontSize="{StaticResource Helm.FontSize.Small}" Margin="14,0,14,8"
+                   Text="{Binding ErrorText}" IsVisible="{Binding HasError}" TextWrapping="Wrap" />
+
+        <Border DockPanel.Dock="Top" Classes="tablehead" IsVisible="{Binding ShowsTable}">
+          <Grid ColumnDefinitions="200,84,80,*,*" ColumnSpacing="12">
+            <Button x:Name="NameHeader" Classes="flat header" Classes.sorted="{Binding NameColumn.IsSorted}"
+                    Command="{Binding NameColumn.SortCommand}" Content="{Binding NameColumn.Text}" />
+            <Button Grid.Column="1" Classes="flat header" Classes.sorted="{Binding StateColumn.IsSorted}"
+                    Command="{Binding StateColumn.SortCommand}" Content="{Binding StateColumn.Text}" />
+            <Button Grid.Column="2" Classes="flat header" Classes.sorted="{Binding ScopeColumn.IsSorted}"
+                    Command="{Binding ScopeColumn.SortCommand}" Content="{Binding ScopeColumn.Text}" />
+            <Button Grid.Column="3" Classes="flat header" Classes.sorted="{Binding LocationColumn.IsSorted}"
+                    Command="{Binding LocationColumn.SortCommand}" Content="{Binding LocationColumn.Text}" />
+            <Button Grid.Column="4" Classes="flat header" Classes.sorted="{Binding CommandColumn.IsSorted}"
+                    Command="{Binding CommandColumn.SortCommand}" Content="{Binding CommandColumn.Text}" />
+          </Grid>
+        </Border>
+
+        <Panel>
+          <TextBlock x:Name="ListMessage" Classes="secondary" Margin="14,12" TextWrapping="Wrap" MaxWidth="640"
+                     HorizontalAlignment="Left" IsVisible="{Binding ShowsMessage}" Text="{Binding MessageText}" />
+          <TextBlock Classes="muted" Margin="14,12" IsVisible="{Binding HasNoMatches}" Text="No program matches the filter." />
+          <ListBox x:Name="StartupList" Classes="table" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+                   IsVisible="{Binding ShowsTable}">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="pages:StartupRowViewModel">
+                <Grid ColumnDefinitions="200,84,80,*,*" ColumnSpacing="12">
+                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  <Border Grid.Column="1" Classes="chip" HorizontalAlignment="Left" Classes.muted="{Binding !IsEnabled}">
+                    <TextBlock Text="{Binding StateText}" />
+                  </Border>
+                  <TextBlock Grid.Column="2" Classes="cell secondary" Text="{Binding ScopeText}" />
+                  <TextBlock Grid.Column="3" Classes="cell secondary" Text="{Binding Location}" />
+                  <TextBlock Grid.Column="4" Classes="cell muted" Text="{Binding Command}" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Panel>
+      </DockPanel>
+    </Border>
+
+    <Border x:Name="StartupDetails" Grid.Column="1" Classes="panel" Width="340" IsVisible="{Binding HasSelection}">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="16,14" Spacing="14">
+          <TextBlock Text="{Binding SelectedRow.Name, FallbackValue=''}" FontWeight="SemiBold"
+                     FontSize="{StaticResource Helm.FontSize.Title}" TextWrapping="Wrap" />
+          <StackPanel Spacing="6">
+            <DockPanel>
+              <TextBlock Classes="fact" Text="STATE" />
+              <TextBlock Classes="factvalue" Text="{Binding SelectedRow.StateText, FallbackValue=''}" />
+            </DockPanel>
+            <DockPanel>
+              <TextBlock Classes="fact" Text="FOR" />
+              <TextBlock Classes="factvalue" Text="{Binding SelectedRow.ScopeText, FallbackValue=''}" />
+            </DockPanel>
+          </StackPanel>
+          <StackPanel Spacing="6">
+            <TextBlock Classes="fact" Text="REGISTERED IN" HorizontalAlignment="Left" />
+            <SelectableTextBlock FontFamily="{StaticResource Helm.Font.Mono}" FontSize="{StaticResource Helm.FontSize.Small}"
+                                 Foreground="{StaticResource Helm.Brush.Text.Secondary}" TextWrapping="Wrap"
+                                 Text="{Binding SelectedRow.Location, FallbackValue=''}" />
+          </StackPanel>
+          <StackPanel Spacing="6">
+            <TextBlock Classes="fact" Text="COMMAND" HorizontalAlignment="Left" />
+            <SelectableTextBlock x:Name="StartupCommandText" FontFamily="{StaticResource Helm.Font.Mono}"
+                                 FontSize="{StaticResource Helm.FontSize.Small}"
+                                 Foreground="{StaticResource Helm.Brush.Text.Secondary}" TextWrapping="Wrap"
+                                 Text="{Binding SelectedRow.Command, FallbackValue=''}" />
+          </StackPanel>
+          <TextBlock Classes="muted" FontSize="{StaticResource Helm.FontSize.Small}" TextWrapping="Wrap"
+                     Text="Read-only: enable or remove entries with the system's own settings." />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

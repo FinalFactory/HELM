@@ -1,0 +1,40 @@
+# Run mode "always on": the collector runs as a system service from boot (as root, for sensors that need it).
+# Install: sudo packaging/linux/install.sh system
+# Socket: /run/helm/collector.sock, mode 0660, group "helm" (directory 0750): members of the group can connect.
+# Settings: /etc/helm/settings.toml. History and log: /var/lib/helm.
+# Clients can read but not change settings or act on processes, unless --accept-changes is added below.
+[Unit]
+Description=HELM collector (always on)
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/opt/helm/helm-collector --run-mode always-on
+KillSignal=SIGTERM
+TimeoutStopSec=15
+Restart=on-failure
+RestartSec=5
+# Files the collector creates belong to the helm group; systemd creates the directories with these modes.
+Group=helm
+UMask=0027
+RuntimeDirectory=helm
+RuntimeDirectoryMode=0750
+StateDirectory=helm
+StateDirectoryMode=0750
+ConfigurationDirectory=helm
+ConfigurationDirectoryMode=0750
+Nice=10
+IOSchedulingClass=idle
+# Hardening: the collector only reads /proc and /sys and writes its own directories.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/helm /run/helm /etc/helm
+ProtectHome=yes
+PrivateTmp=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

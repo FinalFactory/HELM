@@ -1,0 +1,110 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Helm.App.ViewModels.Pages"
+             xmlns:settings="using:Helm.App.ViewModels.Settings"
+             xmlns:sv="using:Helm.App.Views.Settings"
+             x:Class="Helm.App.Views.Pages.SettingsPageView"
+             x:DataType="pages:SettingsPageViewModel">
+  <!--
+    Settings: the section list on the left, the selected section on the right with its Apply bar at the bottom.
+    Nothing applies until Apply; the bar says how many changes wait and whether a restart is needed.
+  -->
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="settings:ModulesViewModel">
+      <sv:ModulesView />
+    </DataTemplate>
+    <DataTemplate DataType="settings:CollectionSectionViewModel">
+      <sv:CollectionSectionView />
+    </DataTemplate>
+    <DataTemplate DataType="settings:FormSectionViewModel">
+      <sv:FormSectionView />
+    </DataTemplate>
+    <DataTemplate DataType="settings:AlertsSectionViewModel">
+      <sv:AlertsSectionView />
+    </DataTemplate>
+    <DataTemplate DataType="settings:AboutViewModel">
+      <sv:AboutView />
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <Panel>
+    <Grid ColumnDefinitions="220,*" ColumnSpacing="12" Margin="14">
+      <!-- Sections -->
+      <Border Classes="panel" Padding="8,14">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="micro muted" Text="{Binding Label}" Margin="10,0,10,6" />
+          <ItemsControl x:Name="SectionList" ItemsSource="{Binding Sections}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="2" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="settings:SettingsSectionViewModel">
+                <Button Classes="flat section" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}"
+                        Tag="{Binding Key}" AutomationProperties.Name="{Binding Title}">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <Rectangle Classes="navdot" Classes.on="{Binding IsSelected}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Title}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Classes="mono accent" FontSize="{StaticResource Helm.FontSize.Micro}"
+                               Text="{Binding ChangeCountText}" IsVisible="{Binding HasChanges}"
+                               VerticalAlignment="Center" ToolTip.Tip="Changes not applied yet" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- Selected section -->
+      <Panel Grid.Column="1">
+        <Border Classes="panel">
+          <DockPanel>
+            <Border DockPanel.Dock="Top" Padding="20,14,20,12" BorderBrush="{StaticResource Helm.Brush.Line}"
+                    BorderThickness="0,0,0,1">
+              <StackPanel Spacing="4">
+                <TextBlock x:Name="SectionTitle" Classes="micro" Text="{Binding SelectedSection.Label}" />
+                <TextBlock Classes="muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                           Text="{Binding SelectedSection.Description}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+            <Panel DockPanel.Dock="Bottom" IsVisible="{Binding SelectedSection.Changes.IsBarVisible, FallbackValue=False}">
+              <sv:ChangesBar x:Name="ChangesBar" DataContext="{Binding SelectedSection.Changes}" />
+            </Panel>
+            <ScrollViewer x:Name="SectionScroller" HorizontalScrollBarVisibility="Disabled">
+              <ContentControl x:Name="SectionContent" Content="{Binding SelectedSection.Content}" Margin="20,16,20,20" />
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+        <!-- Corner ticks, as on the Overview's main panel. -->
+        <Path Data="M0.5,9 L0.5,0.5 L9,0.5" Stroke="{StaticResource Helm.Brush.Accent}" StrokeThickness="1"
+              HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False" />
+        <Path Data="M0,8.5 L8.5,8.5 L8.5,0" Stroke="{StaticResource Helm.Brush.Accent}" StrokeThickness="1"
+              HorizontalAlignment="Right" VerticalAlignment="Bottom" IsHitTestVisible="False" />
+      </Panel>
+    </Grid>
+
+    <!-- Third-party notices -->
+    <Panel x:Name="NoticesDialog" IsVisible="{Binding About.IsNoticesOpen}" Background="#B30B0E13">
+      <Border Classes="overlay" MaxWidth="820" MaxHeight="720" Margin="40" VerticalAlignment="Center"
+              HorizontalAlignment="Stretch">
+        <DockPanel>
+          <Border DockPanel.Dock="Top" Padding="20,12" BorderBrush="{StaticResource Helm.Brush.Line}"
+                  BorderThickness="0,0,0,1">
+            <DockPanel>
+              <Button x:Name="CloseNoticesButton" DockPanel.Dock="Right" Classes="action" Content="Close"
+                      Command="{Binding About.CloseNoticesCommand}" />
+              <TextBlock Classes="micro" Text="THIRD-PARTY NOTICES" VerticalAlignment="Center" />
+            </DockPanel>
+          </Border>
+          <ScrollViewer Padding="20,16">
+            <SelectableTextBlock Text="{Binding About.NoticesText}" FontFamily="{StaticResource Helm.Font.Mono}"
+                                 FontSize="{StaticResource Helm.FontSize.Small}" TextWrapping="Wrap"
+                                 Foreground="{StaticResource Helm.Brush.Text.Secondary}" />
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Panel>
+  </Panel>
+</UserControl>

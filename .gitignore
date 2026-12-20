@@ -1,0 +1,10 @@
+bin/
+obj/
+artifacts/
+*.user
+*.suo
+.vs/
+.idea/
+*.DotSettings.user
+TestResults/
+packaging/out/

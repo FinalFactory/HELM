@@ -1,0 +1,202 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:settings="using:Helm.App.ViewModels.Settings"
+             xmlns:alerts="using:Helm.App.ViewModels.Alerts"
+             xmlns:sv="using:Helm.App.Views.Settings"
+             xmlns:av="using:Helm.App.Views.Alerts"
+             x:Class="Helm.App.Views.Settings.AlertsSectionView"
+             x:DataType="settings:AlertsSectionViewModel">
+  <!-- Global switches, the rule list with its editor, and the alerts that fired. -->
+  <StackPanel Spacing="28">
+    <StackPanel>
+      <Border Padding="0,0,0,8" BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="0,0,0,1">
+        <TextBlock Classes="micro muted" Text="GENERAL" />
+      </Border>
+      <ItemsControl ItemsSource="{Binding Switches}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="settings:SettingField">
+            <sv:SettingFieldRow />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+
+    <!-- Rules -->
+    <ContentControl Content="{Binding Rules}">
+      <ContentControl.ContentTemplate>
+        <DataTemplate x:DataType="settings:AlertRulesField">
+          <StackPanel>
+            <Border Padding="0,0,0,8" BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="0,0,0,1">
+              <DockPanel>
+                <Button x:Name="AddRuleButton" DockPanel.Dock="Right" Classes="action" Content="Add rule"
+                        Command="{Binding AddCommand}" IsVisible="{Binding !IsEditing}" />
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <TextBlock Classes="micro muted" Text="RULES" VerticalAlignment="Center" />
+                  <Rectangle Classes="navdot" Classes.on="{Binding IsChanged}" ToolTip.Tip="Changed, not applied yet" />
+                </StackPanel>
+              </DockPanel>
+            </Border>
+
+            <TextBlock Classes="muted" Margin="0,12" IsVisible="{Binding !HasRules}" TextWrapping="Wrap"
+                       Text="No rules yet. A rule watches one sensor, for example CPU utilization above 90 % for 60 s." />
+
+            <ItemsControl x:Name="RuleList" ItemsSource="{Binding Rows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="settings:AlertRuleRowViewModel">
+                  <Border Padding="0,10" BorderBrush="{StaticResource Helm.Brush.Line.Faint}" BorderThickness="0,0,0,1">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                      <ToggleSwitch IsChecked="{Binding IsEnabled}" VerticalAlignment="Top" Margin="0,-4,0,0"
+                                    AutomationProperties.Name="{Binding Name}" />
+                      <StackPanel Grid.Column="1" Spacing="3">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Text="{Binding Name}" FontWeight="Medium" VerticalAlignment="Center" />
+                          <!-- Quiet for a warning rule (nothing is wrong yet); a critical rule carries the critical colour. -->
+                          <Border Classes="chip" Classes.crit="{Binding IsCritical}">
+                            <TextBlock Text="{Binding SeverityText}" />
+                          </Border>
+                        </StackPanel>
+                        <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Small}" Text="{Binding Summary}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Classes="crit" FontSize="{StaticResource Helm.FontSize.Small}" Text="{Binding Error}"
+                                   IsVisible="{Binding HasError}" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
+                        <Button Classes="flat link" Content="Edit" Command="{Binding EditCommand}" />
+                        <Button Classes="flat link" Content="Delete" Command="{Binding DeleteCommand}" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Editor -->
+            <Border x:Name="RuleEditor" IsVisible="{Binding IsEditing}" Margin="0,12,0,0" Padding="16,14"
+                    Background="{StaticResource Helm.Brush.Bg.Base}" BorderBrush="{StaticResource Helm.Brush.Line}"
+                    BorderThickness="1" CornerRadius="{StaticResource Helm.Radius}">
+              <ContentControl Content="{Binding Editor}">
+                <ContentControl.ContentTemplate>
+                  <DataTemplate x:DataType="settings:AlertRuleEditorViewModel">
+                    <StackPanel Spacing="12">
+                      <TextBlock Classes="micro" Text="{Binding Heading}" />
+                      <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="12">
+                        <TextBlock Classes="secondary" Text="Name" VerticalAlignment="Center" />
+                        <Border Grid.Column="1" Classes="field" Height="28" Padding="8,0" Width="440" HorizontalAlignment="Left">
+                          <TextBox x:Name="RuleNameBox" Classes="bare" Text="{Binding Name}" PlaceholderText="CPU busy" />
+                        </Border>
+
+                        <TextBlock Grid.Row="1" Classes="secondary" Text="Sensor" VerticalAlignment="Top" Margin="0,6,0,0" />
+                        <StackPanel Grid.Row="1" Grid.Column="1" Spacing="6" Width="440" HorizontalAlignment="Left">
+                          <Border Classes="field" Height="28" Padding="8,0">
+                            <TextBox x:Name="SensorBox" Classes="bare" Text="{Binding SensorText}"
+                                     PlaceholderText="type to search, or role:CpuTotalUtilization"
+                                     FontFamily="{StaticResource Helm.Font.Mono}" />
+                          </Border>
+                          <TextBlock Classes="muted" FontSize="{StaticResource Helm.FontSize.Small}" Text="{Binding SensorTitle}"
+                                     TextWrapping="Wrap" />
+                          <Border BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="1"
+                                  CornerRadius="{StaticResource Helm.Radius}" Height="150">
+                            <ListBox x:Name="SensorSuggestions" Classes="table" ItemsSource="{Binding Suggestions}"
+                                     SelectedItem="{Binding SelectedSuggestion}">
+                              <ListBox.ItemTemplate>
+                                <DataTemplate DataType="settings:SensorChoice">
+                                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                               FontSize="{StaticResource Helm.FontSize.Small}" />
+                                    <TextBlock Grid.Column="1" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                                               Text="{Binding UnitSymbol}" VerticalAlignment="Center" />
+                                  </Grid>
+                                </DataTemplate>
+                              </ListBox.ItemTemplate>
+                            </ListBox>
+                          </Border>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="2" Classes="secondary" Text="Condition" VerticalAlignment="Center" />
+                        <ItemsControl Grid.Row="2" Grid.Column="1" ItemsSource="{Binding Conditions}" HorizontalAlignment="Left">
+                          <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                              <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                          </ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="settings:ChoiceOption">
+                              <Button Classes="flat segment" Classes.first="{Binding IsFirst}" Classes.last="{Binding IsLast}"
+                                      Classes.active="{Binding IsSelected}" Content="{Binding Label}"
+                                      Command="{Binding SelectCommand}" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Grid.Row="3" Classes="secondary" Text="Threshold" VerticalAlignment="Center" />
+                        <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                          <Border Classes="field" Width="120" Height="28" Padding="8,0">
+                            <TextBox x:Name="ThresholdBox" Classes="bare" Text="{Binding ThresholdText}"
+                                     HorizontalContentAlignment="Right" FontFamily="{StaticResource Helm.Font.Mono}" />
+                          </Border>
+                          <TextBlock Classes="muted" Text="{Binding Unit}" VerticalAlignment="Center" />
+                          <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                                     Text="{Binding ThresholdPreview}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="4" Classes="secondary" Text="For at least" VerticalAlignment="Center" />
+                        <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                          <Border Classes="field" Width="120" Height="28" Padding="8,0">
+                            <TextBox x:Name="DurationBox" Classes="bare" Text="{Binding DurationText}"
+                                     HorizontalContentAlignment="Right" FontFamily="{StaticResource Helm.Font.Mono}" />
+                          </Border>
+                          <TextBlock Classes="muted" Text="s" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="5" Classes="secondary" Text="Severity" VerticalAlignment="Center" />
+                        <ItemsControl x:Name="SeverityChoices" Grid.Row="5" Grid.Column="1" ItemsSource="{Binding Severities}"
+                                      HorizontalAlignment="Left">
+                          <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                              <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                          </ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="settings:ChoiceOption">
+                              <Button Classes="flat segment" Classes.first="{Binding IsFirst}" Classes.last="{Binding IsLast}"
+                                      Classes.active="{Binding IsSelected}" Content="{Binding Label}"
+                                      Command="{Binding SelectCommand}" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </Grid>
+                      <TextBlock Classes="crit" FontSize="{StaticResource Helm.FontSize.Small}" Text="{Binding Error}"
+                                 IsVisible="{Binding HasError}" TextWrapping="Wrap" />
+                      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                        <Button Classes="action" Content="Cancel" Command="{Binding CancelCommand}" />
+                        <Button x:Name="SaveRuleButton" Classes="action primary" Content="Save rule" Command="{Binding SaveCommand}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </DataTemplate>
+                </ContentControl.ContentTemplate>
+              </ContentControl>
+            </Border>
+          </StackPanel>
+        </DataTemplate>
+      </ContentControl.ContentTemplate>
+    </ContentControl>
+
+    <!-- Alerts that fired -->
+    <StackPanel>
+      <Border Padding="0,0,0,8" BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="0,0,0,1">
+        <TextBlock Classes="micro muted" Text="FIRING AND RECENT" />
+      </Border>
+      <TextBlock Classes="muted" Margin="0,12" IsVisible="{Binding !HasRecent}"
+                 Text="No alert has fired since HELM started." />
+      <ItemsControl x:Name="RecentAlerts" ItemsSource="{Binding Recent}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="alerts:AlertItemViewModel">
+            <Border Padding="0,8" BorderBrush="{StaticResource Helm.Brush.Line.Faint}" BorderThickness="0,0,0,1">
+              <av:AlertItemRow />
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

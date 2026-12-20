@@ -1,0 +1,43 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Helm.App.App"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://helm/Styles/Tokens.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <!--
+        Spec section 4 rule 2: focus uses the accent. Fluent's focus ring reads these brushes; pointing them at the one
+        accent brush makes the ring follow the accent chosen in Settings → Display (the window recolours that brush).
+      -->
+      <StaticResource x:Key="SystemControlFocusVisualPrimaryBrush" ResourceKey="Helm.Brush.Accent" />
+      <StaticResource x:Key="SystemControlFocusVisualSecondaryBrush" ResourceKey="Helm.Brush.Bg.Base" />
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <!-- Fluent as the base; the palette maps its roles onto HELM's tokens so stock controls match. -->
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark"
+                               Accent="#4FD1E0"
+                               RegionColor="#0B0E13"
+                               AltHigh="#0B0E13" AltLow="#0B0E13" AltMedium="#0B0E13"
+                               AltMediumHigh="#0B0E13" AltMediumLow="#0B0E13"
+                               BaseHigh="#E6EBF2" BaseMediumHigh="#C2CAD6" BaseMedium="#9AA6B8"
+                               BaseMediumLow="#7C8798" BaseLow="#222A36"
+                               ChromeAltLow="#C2CAD6" ChromeBlackHigh="#000000" ChromeBlackLow="#C2CAD6"
+                               ChromeBlackMedium="#000000" ChromeBlackMediumLow="#000000"
+                               ChromeDisabledHigh="#222A36" ChromeDisabledLow="#7C8798"
+                               ChromeGray="#9AA6B8" ChromeHigh="#9AA6B8" ChromeLow="#11151C"
+                               ChromeMedium="#171C25" ChromeMediumLow="#11151C" ChromeWhite="#FFFFFF"
+                               ListLow="#171C25" ListMedium="#222A36"
+                               ErrorText="#FF6B6B" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://helm/Styles/Theme.axaml" />
+    <!-- Buttons, chips and overlays of the settings, the command palette and the alerts UI. -->
+    <StyleInclude Source="avares://helm/Views/Settings/Controls.axaml" />
+  </Application.Styles>
+</Application>

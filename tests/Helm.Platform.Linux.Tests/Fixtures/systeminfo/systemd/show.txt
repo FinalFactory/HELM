@@ -1,0 +1,1248 @@
+MainPID=0
+ExecStart={ path=/usr/lib/apt/apt.systemd.daily ; argv[]=/usr/lib/apt/apt.systemd.daily install ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=apt-daily-upgrade.service
+Description=Daily apt upgrade and clean activities
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/apt/apt.systemd.daily ; argv[]=/usr/lib/apt/apt.systemd.daily update ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=apt-daily.service
+Description=Daily apt download activities
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/sbin/agetty ; argv[]=/sbin/agetty -o -p -- \u --noclear --keep-baud - 115200,38400,9600 $TERM ; ignore_errors=yes ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=console-getty.service
+Description=Console Getty
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=enabled-runtime
+
+MainPID=0
+User=
+DynamicUser=no
+Id=cryptdisks-early.service
+Description=cryptdisks-early.service
+LoadState=masked
+ActiveState=inactive
+SubState=dead
+UnitFileState=masked
+
+MainPID=0
+User=
+DynamicUser=no
+Id=cryptdisks.service
+Description=cryptdisks.service
+LoadState=masked
+ActiveState=inactive
+SubState=dead
+UnitFileState=masked
+
+MainPID=0
+ExecStart={ path=/usr/bin/dbus-daemon ; argv[]=@dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=dbus.service
+Description=D-Bus System Message Bus
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/bin/bash ; argv[]=/usr/bin/bash ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=debug-shell.service
+Description=Early root shell on /dev/tty9 FOR DEBUGGING ONLY
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+MainPID=0
+User=
+DynamicUser=no
+Id=display-manager.service
+Description=display-manager.service
+LoadState=not-found
+ActiveState=inactive
+SubState=dead
+UnitFileState=
+
+MainPID=0
+ExecStart={ path=/usr/libexec/dpkg/dpkg-db-backup ; argv[]=/usr/libexec/dpkg/dpkg-db-backup ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=dpkg-db-backup.service
+Description=Daily dpkg database backup service
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/sbin/e2scrub_all ; argv[]=/sbin/e2scrub_all ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=e2scrub_all.service
+Description=Online ext4 Metadata Check for All Filesystems
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/sbin/e2scrub_all ; argv[]=/sbin/e2scrub_all -A -r ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=root
+DynamicUser=no
+Id=e2scrub_reap.service
+Description=Remove Stale Online ext4 Metadata Check Snapshots
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-sulogin-shell ; argv[]=/usr/lib/systemd/systemd-sulogin-shell emergency ; ignore_errors=yes ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=emergency.service
+Description=Emergency Shell
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/sbin/fstrim ; argv[]=/sbin/fstrim --listed-in /etc/fstab:/proc/self/mountinfo --verbose --quiet-unsupported ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=fstrim.service
+Description=Discard unused blocks on filesystems from /etc/fstab
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=systemctl ; argv[]=systemctl --no-block start getty@tty2.service getty@tty3.service getty@tty4.service getty@tty5.service getty@tty6.service ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=getty-static.service
+Description=getty on tty2-tty6 if dbus and logind are not available
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/bin/sleep ; argv[]=/bin/sleep infinity ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=helm-disabled.service
+Description=HELM fixture: installed but disabled
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+MainPID=147
+ExecStart={ path=/bin/sleep ; argv[]=/bin/sleep infinity ; ignore_errors=no ; start_time=[Sat 2026-10-10 22:26:34 UTC] ; stop_time=[n/a] ; pid=147 ; code=(null) ; status=0/0 }
+User=helm-dyn
+DynamicUser=yes
+Id=helm-dyn.service
+Description=HELM fixture: dynamic user
+LoadState=loaded
+ActiveState=active
+SubState=running
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/bin/false ; argv[]=/bin/false ; ignore_errors=no ; start_time=[Sat 2026-10-10 22:26:34 UTC] ; stop_time=[Sat 2026-10-10 22:26:34 UTC] ; pid=149 ; code=exited ; status=1 }
+User=
+DynamicUser=no
+Id=helm-fail.service
+Description=HELM fixture: fails at once
+LoadState=loaded
+ActiveState=failed
+SubState=failed
+UnitFileState=static
+
+MainPID=153
+ExecStart={ path=/bin/sleep ; argv[]=/bin/sleep infinity ; ignore_errors=no ; start_time=[Sat 2026-10-10 22:26:34 UTC] ; stop_time=[n/a] ; pid=153 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=helm-inst@dev-disk-by\x2duuid-1A2B\x2d3C4D.service
+Description=HELM fixture instance dev/disk/by-uuid/1A2B-3C4D
+LoadState=loaded
+ActiveState=active
+SubState=running
+UnitFileState=static
+
+MainPID=0
+User=
+DynamicUser=no
+Id=helm-masked.service
+Description=helm-masked.service
+LoadState=masked
+ActiveState=inactive
+SubState=dead
+UnitFileState=masked
+
+MainPID=0
+ExecStart={ path=/bin/sh ; argv[]=/bin/sh -c echo a ; echo b ; ignore_errors=no ; start_time=[Sat 2026-10-10 22:26:34 UTC] ; stop_time=[Sat 2026-10-10 22:26:34 UTC] ; pid=142 ; code=exited ; status=0 }
+ExecStart={ path=/bin/true ; argv[]=/bin/true ; ignore_errors=no ; start_time=[Sat 2026-10-10 22:26:34 UTC] ; stop_time=[Sat 2026-10-10 22:26:34 UTC] ; pid=143 ; code=exited ; status=0 }
+User=
+DynamicUser=no
+Id=helm-oneshot.service
+Description=Überwachung – HELM fixture oneshot
+LoadState=loaded
+ActiveState=active
+SubState=exited
+UnitFileState=enabled
+
+MainPID=141
+ExecStart={ path=/bin/sleep ; argv[]=/bin/sleep infinity ; ignore_errors=no ; start_time=[Sat 2026-10-10 22:26:34 UTC] ; stop_time=[n/a] ; pid=141 ; code=(null) ; status=0/0 }
+User=nobody
+DynamicUser=no
+Id=helm-web.service
+Description=HELM fixture: web   server  (nobody)
+LoadState=loaded
+ActiveState=active
+SubState=running
+UnitFileState=enabled
+
+MainPID=0
+User=
+DynamicUser=no
+Id=hwclock.service
+Description=hwclock.service
+LoadState=masked
+ActiveState=inactive
+SubState=dead
+UnitFileState=masked
+
+MainPID=0
+ExecStart={ path=systemctl ; argv[]=systemctl --no-block isolate initrd-switch-root.target ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=initrd-cleanup.service
+Description=Cleaning Up and Shutting Down Daemons
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/system-generators/systemd-fstab-generator ; argv[]=systemd-sysroot-fstab-check ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+ExecStart={ path=systemctl ; argv[]=systemctl --no-block start initrd-cleanup.service ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=initrd-parse-etc.service
+Description=Mountpoints Configured in the Real Root
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=systemctl ; argv[]=systemctl --no-block switch-root ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=initrd-switch-root.service
+Description=Switch Root
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=udevadm ; argv[]=udevadm info --cleanup-db ; ignore_errors=yes ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=initrd-udevadm-cleanup-db.service
+Description=Cleanup udev Database
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/bin/kmod ; argv[]=/usr/bin/kmod static-nodes --format=tmpfiles --output=/run/tmpfiles.d/static-nodes.conf ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=kmod-static-nodes.service
+Description=Create List of Static Device Nodes
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/sbin/ldconfig ; argv[]=/sbin/ldconfig -X ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=ldconfig.service
+Description=Rebuild Dynamic Linker Cache
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/sbin/modprobe ; argv[]=/sbin/modprobe -abq dm_mod ; ignore_errors=yes ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=modprobe@dm_mod.service
+Description=Load Kernel Module dm_mod
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/sbin/modprobe ; argv[]=/sbin/modprobe -abq loop ; ignore_errors=yes ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=modprobe@loop.service
+Description=Load Kernel Module loop
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/etc/update-motd.d/50-motd-news ; argv[]=/etc/update-motd.d/50-motd-news --force ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=motd-news.service
+Description=Message of the Day
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/bin/networkd-dispatcher ; argv[]=/usr/bin/networkd-dispatcher $networkd_dispatcher_args ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=networkd-dispatcher.service
+Description=Dispatcher daemon for systemd-networkd
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+MainPID=0
+ExecStart={ path=/usr/sbin/pam_namespace_helper ; argv[]=/usr/sbin/pam_namespace_helper ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=pam_namespace.service
+Description=Make sure parent directories configured in /etc/security/namespace.conf for polyinstantiation exist
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+User=
+DynamicUser=no
+Id=plymouth-start.service
+Description=plymouth-start.service
+LoadState=not-found
+ActiveState=inactive
+SubState=dead
+UnitFileState=
+
+MainPID=0
+ExecStart={ path=/usr/sbin/quotaon ; argv[]=/usr/sbin/quotaon -aug ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=quotaon.service
+Description=Enable File System Quotas
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/etc/rc.local ; argv[]=/etc/rc.local start ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=rc-local.service
+Description=/etc/rc.local Compatibility
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-sulogin-shell ; argv[]=/usr/lib/systemd/systemd-sulogin-shell rescue ; ignore_errors=yes ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=rescue.service
+Description=Rescue Shell
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+User=
+DynamicUser=no
+Id=syslog.service
+Description=syslog.service
+LoadState=not-found
+ActiveState=inactive
+SubState=dead
+UnitFileState=
+
+MainPID=0
+ExecStart={ path=rm ; argv[]=rm -fv /system-update /etc/system-update ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=system-update-cleanup.service
+Description=Remove the Offline System Updates Symlink
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=systemd-tty-ask-password-agent ; argv[]=systemd-tty-ask-password-agent --watch --console ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-ask-password-console.service
+Description=Dispatch Password Requests to Console
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=systemd-tty-ask-password-agent ; argv[]=systemd-tty-ask-password-agent --wall ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-ask-password-wall.service
+Description=Forward Password Requests to Wall
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-battery-check ; argv[]=/usr/lib/systemd/systemd-battery-check ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-battery-check.service
+Description=Check battery level during early boot
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-binfmt ; argv[]=/usr/lib/systemd/systemd-binfmt ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-binfmt.service
+Description=Set Up Additional Binary Formats
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-boot-check-no-failures ; argv[]=/usr/lib/systemd/systemd-boot-check-no-failures ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-boot-check-no-failures.service
+Description=Check if Any System Units Failed
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-bsod ; argv[]=/usr/lib/systemd/systemd-bsod --continuous ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-bsod.service
+Description=Displays emergency message in full screen.
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=systemd-confext ; argv[]=systemd-confext refresh ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-confext.service
+Description=Merge System Configuration Images into /etc/
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+MainPID=0
+User=
+DynamicUser=no
+Id=systemd-exit.service
+Description=Exit the Container
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=systemd-firstboot ; argv[]=systemd-firstboot --prompt-locale --prompt-timezone --prompt-root-password ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-firstboot.service
+Description=First Boot Wizard
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-fsck ; argv[]=/usr/lib/systemd/systemd-fsck ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-fsck-root.service
+Description=File System Check on Root Device
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-fsckd ; argv[]=/usr/lib/systemd/systemd-fsckd ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-fsckd.service
+Description=File System Check Daemon to report status
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-growfs ; argv[]=/usr/lib/systemd/systemd-growfs / ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-growfs-root.service
+Description=Grow Root File System
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+User=
+DynamicUser=no
+Id=systemd-halt.service
+Description=System Halt
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-hibernate-resume ; argv[]=/usr/lib/systemd/systemd-hibernate-resume ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-hibernate-resume.service
+Description=Resume from hibernation
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-sleep ; argv[]=/usr/lib/systemd/systemd-sleep hibernate ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-hibernate.service
+Description=System Hibernate
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-hostnamed ; argv[]=/usr/lib/systemd/systemd-hostnamed ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-hostnamed.service
+Description=Hostname Service
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-sleep ; argv[]=/usr/lib/systemd/systemd-sleep hybrid-sleep ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-hybrid-sleep.service
+Description=System Hybrid Suspend+Hibernate
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-initctl ; argv[]=/usr/lib/systemd/systemd-initctl ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-initctl.service
+Description=initctl Compatibility Daemon
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=journalctl ; argv[]=journalctl --update-catalog ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-journal-catalog-update.service
+Description=Rebuild Journal Catalog
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=journalctl ; argv[]=journalctl --flush ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-journal-flush.service
+Description=Flush Journal to Persistent Storage
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=23
+ExecStart={ path=/usr/lib/systemd/systemd-journald ; argv[]=/usr/lib/systemd/systemd-journald ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-journald.service
+Description=Journal Service
+LoadState=loaded
+ActiveState=active
+SubState=running
+UnitFileState=static
+
+MainPID=0
+User=
+DynamicUser=no
+Id=systemd-kexec.service
+Description=Reboot via kexec
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-localed ; argv[]=/usr/lib/systemd/systemd-localed ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-localed.service
+Description=Locale Service
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-logind ; argv[]=/usr/lib/systemd/systemd-logind ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-logind.service
+Description=User Login Management
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=systemd-machine-id-setup ; argv[]=systemd-machine-id-setup --commit ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-machine-id-commit.service
+Description=Commit a transient machine-id on disk
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-modules-load ; argv[]=/usr/lib/systemd/systemd-modules-load ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-modules-load.service
+Description=Load Kernel Modules
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-network-generator ; argv[]=/usr/lib/systemd/systemd-network-generator ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-network-generator.service
+Description=Generate network units from Kernel command line
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-networkd-wait-online ; argv[]=/usr/lib/systemd/systemd-networkd-wait-online ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-networkd-wait-online.service
+Description=Wait for Network to be Configured
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-networkd ; argv[]=/usr/lib/systemd/systemd-networkd ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=systemd-network
+DynamicUser=no
+Id=systemd-networkd.service
+Description=Network Configuration
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-pcrextend ; argv[]=/usr/lib/systemd/systemd-pcrextend --graceful --file-system=/ ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-pcrfs-root.service
+Description=TPM2 PCR Root File System Measurement
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-pcrlock ; argv[]=/usr/lib/systemd/systemd-pcrlock lock-file-system ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-pcrlock-file-system.service
+Description=Lock File Systems to TPM2 PCR Policy
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-pcrlock ; argv[]=/usr/lib/systemd/systemd-pcrlock lock-firmware-code ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-pcrlock-firmware-code.service
+Description=Lock Firmware Code to TPM2 PCR Policy
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-pcrlock ; argv[]=/usr/lib/systemd/systemd-pcrlock lock-firmware-config ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-pcrlock-firmware-config.service
+Description=Lock Firmware Configuration to TPM2 PCR Policy
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-pcrlock ; argv[]=/usr/lib/systemd/systemd-pcrlock lock-machine-id ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-pcrlock-machine-id.service
+Description=Lock Machine ID to TPM2 PCR Policy
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-pcrlock ; argv[]=/usr/lib/systemd/systemd-pcrlock make-policy --location=770 ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-pcrlock-make-policy.service
+Description=Make TPM2 PCR Policy
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-pcrlock ; argv[]=/usr/lib/systemd/systemd-pcrlock lock-secureboot-authority ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-pcrlock-secureboot-authority.service
+Description=Lock UEFI SecureBoot Authority to TPM2 PCR Policy
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-pcrlock ; argv[]=/usr/lib/systemd/systemd-pcrlock lock-secureboot-policy ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-pcrlock-secureboot-policy.service
+Description=Lock UEFI SecureBoot Policy to TPM2 PCR Policy
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-pcrextend ; argv[]=/usr/lib/systemd/systemd-pcrextend --graceful --machine-id ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-pcrmachine.service
+Description=TPM2 PCR Machine ID Measurement
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-pcrextend ; argv[]=/usr/lib/systemd/systemd-pcrextend --graceful enter-initrd ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-pcrphase-initrd.service
+Description=TPM2 PCR Barrier (initrd)
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-pcrextend ; argv[]=/usr/lib/systemd/systemd-pcrextend --graceful sysinit ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-pcrphase-sysinit.service
+Description=TPM2 PCR Barrier (Initialization)
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-pcrextend ; argv[]=/usr/lib/systemd/systemd-pcrextend --graceful ready ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-pcrphase.service
+Description=TPM2 PCR Barrier (User)
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+User=
+DynamicUser=no
+Id=systemd-poweroff.service
+Description=System Power Off
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-pstore ; argv[]=/usr/lib/systemd/systemd-pstore ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-pstore.service
+Description=Platform Persistent Storage Archival
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-quotacheck ; argv[]=/usr/lib/systemd/systemd-quotacheck ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-quotacheck.service
+Description=File System Quota Check
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-random-seed ; argv[]=/usr/lib/systemd/systemd-random-seed load ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-random-seed.service
+Description=Load/Save OS Random Seed
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+User=
+DynamicUser=no
+Id=systemd-reboot.service
+Description=System Reboot
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-remount-fs ; argv[]=/usr/lib/systemd/systemd-remount-fs ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-remount-fs.service
+Description=Remount Root and Kernel File Systems
+LoadState=loaded
+ActiveState=active
+SubState=exited
+UnitFileState=enabled-runtime
+
+MainPID=0
+ExecStart={ path=/usr/bin/systemd-repart ; argv[]=/usr/bin/systemd-repart --dry-run=no ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-repart.service
+Description=Repartition Root Disk
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-resolved ; argv[]=/usr/lib/systemd/systemd-resolved ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=systemd-resolve
+DynamicUser=no
+Id=systemd-resolved.service
+Description=Network Name Resolution
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=enabled
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-rfkill ; argv[]=/usr/lib/systemd/systemd-rfkill ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-rfkill.service
+Description=Load/Save RF Kill Switch Status
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+User=
+DynamicUser=no
+Id=systemd-soft-reboot.service
+Description=Reboot System Userspace
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-storagetm ; argv[]=/usr/lib/systemd/systemd-storagetm --all ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-storagetm.service
+Description=Storage Target Mode (NVMe-TCP)
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-sleep ; argv[]=/usr/lib/systemd/systemd-sleep suspend-then-hibernate ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-suspend-then-hibernate.service
+Description=System Suspend then Hibernate
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-sleep ; argv[]=/usr/lib/systemd/systemd-sleep suspend ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-suspend.service
+Description=System Suspend
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-sysctl ; argv[]=/usr/lib/systemd/systemd-sysctl ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-sysctl.service
+Description=Apply Kernel Variables
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=systemd-sysext ; argv[]=systemd-sysext refresh ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-sysext.service
+Description=Merge System Extension Images into /usr/ and /opt/
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-sysupdate ; argv[]=/usr/lib/systemd/systemd-sysupdate reboot ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-sysupdate-reboot.service
+Description=Reboot Automatically After System Update
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=indirect
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-sysupdate ; argv[]=/usr/lib/systemd/systemd-sysupdate update ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-sysupdate.service
+Description=Automatic System Update
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=indirect
+
+MainPID=0
+ExecStart={ path=systemd-sysusers ; argv[]=systemd-sysusers ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-sysusers.service
+Description=Create System Users
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-time-wait-sync ; argv[]=/usr/lib/systemd/systemd-time-wait-sync ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-time-wait-sync.service
+Description=Wait Until Kernel Time Synchronized
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-timedated ; argv[]=/usr/lib/systemd/systemd-timedated ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-timedated.service
+Description=Time & Date Service
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-timesyncd ; argv[]=/usr/lib/systemd/systemd-timesyncd ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=systemd-timesync
+DynamicUser=no
+Id=systemd-timesyncd.service
+Description=Network Time Synchronization
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=enabled
+
+MainPID=0
+ExecStart={ path=systemd-tmpfiles ; argv[]=systemd-tmpfiles --clean ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-tmpfiles-clean.service
+Description=Cleanup of Temporary Directories
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=systemd-tmpfiles ; argv[]=systemd-tmpfiles --prefix=/dev --create --boot --graceful ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-tmpfiles-setup-dev-early.service
+Description=Create Static Device Nodes in /dev gracefully
+LoadState=loaded
+ActiveState=active
+SubState=exited
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=systemd-tmpfiles ; argv[]=systemd-tmpfiles --prefix=/dev --create --boot ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-tmpfiles-setup-dev.service
+Description=Create Static Device Nodes in /dev
+LoadState=loaded
+ActiveState=active
+SubState=exited
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=systemd-tmpfiles ; argv[]=systemd-tmpfiles --create --remove --boot --exclude-prefix=/dev ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-tmpfiles-setup.service
+Description=Create Volatile Files and Directories
+LoadState=loaded
+ActiveState=active
+SubState=exited
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-tpm2-setup ; argv[]=/usr/lib/systemd/systemd-tpm2-setup --early=yes ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-tpm2-setup-early.service
+Description=TPM2 SRK Setup (Early)
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-tpm2-setup ; argv[]=/usr/lib/systemd/systemd-tpm2-setup ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-tpm2-setup.service
+Description=TPM2 SRK Setup
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+User=
+DynamicUser=no
+Id=systemd-udev-settle.service
+Description=systemd-udev-settle.service
+LoadState=not-found
+ActiveState=inactive
+SubState=dead
+UnitFileState=
+
+MainPID=0
+User=
+DynamicUser=no
+Id=systemd-udev-trigger.service
+Description=systemd-udev-trigger.service
+LoadState=not-found
+ActiveState=inactive
+SubState=dead
+UnitFileState=
+
+MainPID=0
+User=
+DynamicUser=no
+Id=systemd-udevd.service
+Description=systemd-udevd.service
+LoadState=not-found
+ActiveState=inactive
+SubState=dead
+UnitFileState=
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-update-done ; argv[]=/usr/lib/systemd/systemd-update-done ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-update-done.service
+Description=Update is Completed
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+User=
+DynamicUser=no
+Id=systemd-update-utmp-runlevel.service
+Description=systemd-update-utmp-runlevel.service
+LoadState=not-found
+ActiveState=inactive
+SubState=dead
+UnitFileState=
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-user-sessions ; argv[]=/usr/lib/systemd/systemd-user-sessions start ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-user-sessions.service
+Description=Permit User Sessions
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+ExecStart={ path=/usr/lib/systemd/systemd-volatile-root ; argv[]=/usr/lib/systemd/systemd-volatile-root yes /sysroot ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+User=
+DynamicUser=no
+Id=systemd-volatile-root.service
+Description=Enforce Volatile Root File Systems
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+MainPID=0
+User=
+DynamicUser=no
+Id=x11-common.service
+Description=x11-common.service
+LoadState=masked
+ActiveState=inactive
+SubState=dead
+UnitFileState=masked

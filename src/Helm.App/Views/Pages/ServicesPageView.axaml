@@ -1,0 +1,144 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Helm.App.ViewModels.Pages"
+             x:Class="Helm.App.Views.Pages.ServicesPageView"
+             x:DataType="pages:ServicesPageViewModel">
+  <!--
+    System → Services: the platform's services in the common system table (sortable headers, filter, refresh), and
+    the selected one on the right with start / stop behind a confirmation where the session can control services.
+  -->
+  <UserControl.Styles>
+    <StyleInclude Source="avares://helm/Views/SystemLists/SystemListStyles.axaml" />
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="14">
+    <Border Classes="panel">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10" Margin="14,10">
+          <TextBlock Classes="micro" Text="{Binding Label}" VerticalAlignment="Center" />
+          <TextBlock x:Name="ListCountText" Grid.Column="1" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                     Text="{Binding CountText}" VerticalAlignment="Center" />
+          <Border Grid.Column="2" Classes="field" Height="26" Padding="8,0">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="micro muted" Text="FILTER" LetterSpacing="1.32" VerticalAlignment="Center" />
+              <TextBox x:Name="ListFilterBox" Classes="bare" Width="150" FontSize="{StaticResource Helm.FontSize.Small}"
+                       PlaceholderText="name, state or PID" Text="{Binding FilterText}" />
+            </StackPanel>
+          </Border>
+          <Button x:Name="RefreshButton" Grid.Column="3" Classes="flat outline" Content="Refresh"
+                  Command="{Binding RefreshCommand}" />
+        </Grid>
+        <TextBlock DockPanel.Dock="Top" Classes="crit" FontSize="{StaticResource Helm.FontSize.Small}" Margin="14,0,14,8"
+                   Text="{Binding ErrorText}" IsVisible="{Binding HasError}" TextWrapping="Wrap" />
+
+        <Border DockPanel.Dock="Top" Classes="tablehead" IsVisible="{Binding ShowsTable}">
+          <Grid ColumnDefinitions="*,96,124,64,190" ColumnSpacing="12">
+            <Button x:Name="NameHeader" Classes="flat header" Classes.sorted="{Binding NameColumn.IsSorted}"
+                    Command="{Binding NameColumn.SortCommand}" Content="{Binding NameColumn.Text}" />
+            <Button Grid.Column="1" Classes="flat header" Classes.sorted="{Binding StateColumn.IsSorted}"
+                    Command="{Binding StateColumn.SortCommand}" Content="{Binding StateColumn.Text}" />
+            <Button Grid.Column="2" Classes="flat header" Classes.sorted="{Binding StartupColumn.IsSorted}"
+                    Command="{Binding StartupColumn.SortCommand}" Content="{Binding StartupColumn.Text}" />
+            <Button Grid.Column="3" Classes="flat header" HorizontalContentAlignment="Right"
+                    Classes.sorted="{Binding PidColumn.IsSorted}" Command="{Binding PidColumn.SortCommand}"
+                    Content="{Binding PidColumn.Text}" />
+            <Button Grid.Column="4" Classes="flat header" Classes.sorted="{Binding AccountColumn.IsSorted}"
+                    Command="{Binding AccountColumn.SortCommand}" Content="{Binding AccountColumn.Text}" />
+          </Grid>
+        </Border>
+
+        <Panel>
+          <TextBlock x:Name="ListMessage" Classes="secondary" Margin="14,12" TextWrapping="Wrap" MaxWidth="640"
+                     HorizontalAlignment="Left" IsVisible="{Binding ShowsMessage}" Text="{Binding MessageText}" />
+          <TextBlock Classes="muted" Margin="14,12" IsVisible="{Binding HasNoMatches}" Text="No service matches the filter." />
+          <ListBox x:Name="ServiceList" Classes="table" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+                   IsVisible="{Binding ShowsTable}">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="pages:ServiceRowViewModel">
+                <Grid ColumnDefinitions="*,96,124,64,190" ColumnSpacing="12">
+                  <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis"><Run Text="{Binding DisplayName}"
+                    /><Run Text="{Binding NameSuffix}" FontFamily="{StaticResource Helm.Font.Mono}"
+                    FontSize="{StaticResource Helm.FontSize.Micro}" Foreground="{StaticResource Helm.Brush.Text.Muted}" /></TextBlock>
+                  <Border Grid.Column="1" Classes="chip" HorizontalAlignment="Left" Classes.muted="{Binding IsStopped}"
+                          Classes.warn="{Binding IsTransient}" Classes.crit="{Binding IsFailed}">
+                    <TextBlock Text="{Binding StateText}" />
+                  </Border>
+                  <TextBlock Grid.Column="2" Classes="cell secondary" Text="{Binding StartModeText}" />
+                  <TextBlock Grid.Column="3" Classes="cell number" Text="{Binding PidText}" />
+                  <TextBlock Grid.Column="4" Classes="cell secondary" Text="{Binding AccountText}" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Panel>
+      </DockPanel>
+    </Border>
+
+    <!-- The selected service -->
+    <Border x:Name="ServiceDetails" Grid.Column="1" Classes="panel" Width="340" IsVisible="{Binding HasSelection}">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="16,14" Spacing="14">
+          <StackPanel Spacing="4">
+            <TextBlock x:Name="ServiceTitle" Text="{Binding SelectedRow.DisplayName, FallbackValue=''}" FontWeight="SemiBold"
+                       FontSize="{StaticResource Helm.FontSize.Title}" TextWrapping="Wrap" />
+            <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                       Text="{Binding SelectedRow.Name, FallbackValue=''}" TextWrapping="Wrap" />
+          </StackPanel>
+
+          <StackPanel x:Name="ServiceActions" Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanControl}">
+            <Button x:Name="StartServiceButton" Classes="flat outline" Content="Start" Command="{Binding RequestStartCommand}" />
+            <Button x:Name="StopServiceButton" Classes="flat outline danger" Content="Stop" Command="{Binding RequestStopCommand}" />
+          </StackPanel>
+          <TextBlock x:Name="ControlNoteText" Classes="muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                     TextWrapping="Wrap" IsVisible="{Binding HasControlNote}" Text="{Binding ControlNote}" />
+
+          <Border x:Name="ServiceConfirmPanel" IsVisible="{Binding IsConfirming}" Background="{StaticResource Helm.Brush.Bg.Raised}"
+                  BorderBrush="{StaticResource Helm.Brush.State.Warn}" BorderThickness="1"
+                  CornerRadius="{StaticResource Helm.Radius}" Padding="12,10">
+            <StackPanel Spacing="10">
+              <TextBlock x:Name="ServiceConfirmText" Text="{Binding ConfirmText}" TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="ServiceConfirmButton" Classes="flat outline danger" Content="{Binding ConfirmButtonText}"
+                        Command="{Binding ConfirmActionCommand}" />
+                <Button Classes="flat outline" Content="Cancel" Command="{Binding CancelActionCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <TextBlock x:Name="ServiceActionMessage" Classes="message" Classes.failed="{Binding ActionFailed}"
+                     IsVisible="{Binding HasActionMessage}" Text="{Binding ActionMessage}" TextWrapping="Wrap" />
+
+          <StackPanel Spacing="6">
+            <DockPanel>
+              <TextBlock Classes="fact" Text="STATE" />
+              <TextBlock Classes="factvalue" Text="{Binding SelectedRow.StateText, FallbackValue=''}" />
+            </DockPanel>
+            <DockPanel>
+              <TextBlock Classes="fact" Text="STARTUP" />
+              <TextBlock Classes="factvalue" Text="{Binding SelectedRow.StartModeText, FallbackValue=''}" />
+            </DockPanel>
+            <DockPanel>
+              <TextBlock Classes="fact" Text="PID" />
+              <TextBlock Classes="factvalue" Text="{Binding SelectedRow.PidText, FallbackValue=''}" />
+            </DockPanel>
+            <DockPanel>
+              <TextBlock Classes="fact" Text="ACCOUNT" />
+              <TextBlock Classes="factvalue" Text="{Binding SelectedRow.AccountText, FallbackValue=''}" />
+            </DockPanel>
+          </StackPanel>
+
+          <StackPanel Spacing="6">
+            <TextBlock Classes="fact" Text="COMMAND" HorizontalAlignment="Left" />
+            <SelectableTextBlock FontFamily="{StaticResource Helm.Font.Mono}" FontSize="{StaticResource Helm.FontSize.Small}"
+                                 Foreground="{StaticResource Helm.Brush.Text.Secondary}" TextWrapping="Wrap"
+                                 Text="{Binding SelectedRow.PathText, FallbackValue=''}" />
+          </StackPanel>
+          <StackPanel Spacing="6">
+            <TextBlock Classes="fact" Text="DESCRIPTION" HorizontalAlignment="Left" />
+            <TextBlock Classes="secondary" TextWrapping="Wrap" Text="{Binding SelectedRow.Description, FallbackValue=''}" />
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

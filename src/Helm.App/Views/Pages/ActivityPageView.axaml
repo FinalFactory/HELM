@@ -1,0 +1,117 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Helm.App.ViewModels.Pages"
+             xmlns:network="using:Helm.App.Views.Network"
+             x:Class="Helm.App.Views.Pages.ActivityPageView"
+             x:DataType="pages:ActivityPageViewModel">
+  <!--
+    Analyze → Network activity: Apps (who uses the network, now and over the range), Connections (every socket now)
+    and Firewall (state, HELM's rules, blocked connections). Notes say calmly what this platform cannot measure. A
+    firewall change asks first, in a dialog over the page.
+  -->
+  <UserControl.Styles>
+    <StyleInclude Source="avares://helm/Views/Network/NetworkStyles.axaml" />
+  </UserControl.Styles>
+
+  <Panel>
+    <Grid Margin="14" RowDefinitions="Auto,Auto,*">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+          <TextBlock x:Name="ScanText" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                     Text="{Binding ScanText}" VerticalAlignment="Center" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Classes="micro muted" Text="RANGE" VerticalAlignment="Center" />
+            <StackPanel Orientation="Horizontal">
+              <Button x:Name="HourRangeButton" Classes="flat segment first" Classes.active="{Binding IsHourRange}"
+                      Command="{Binding SetHourRangeCommand}" Content="1 h" />
+              <Button x:Name="DayRangeButton" Classes="flat segment middle" Classes.active="{Binding IsDayRange}"
+                      Command="{Binding SetDayRangeCommand}" Content="24 h" />
+              <Button x:Name="MaxRangeButton" Classes="flat segment last" Classes.active="{Binding IsMaxRange}"
+                      Command="{Binding SetMaxRangeCommand}" Content="{Binding MaxRangeLabel}" />
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsAppsView}">
+            <TextBlock Classes="micro muted" Text="TIME AXIS" VerticalAlignment="Center" />
+            <StackPanel Orientation="Horizontal">
+              <Button x:Name="LogButton" Classes="flat segment first" Classes.active="{Binding IsLogarithmic}"
+                      Command="{Binding SetLogarithmicCommand}" Content="Log" />
+              <Button x:Name="LinearButton" Classes="flat segment last" Classes.active="{Binding !IsLogarithmic}"
+                      Command="{Binding SetLinearCommand}" Content="Linear" />
+            </StackPanel>
+          </StackPanel>
+          <Button x:Name="ActivityRefreshButton" Classes="flat outline" Content="Refresh" Command="{Binding RefreshCommand}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+          <TextBlock Classes="micro" Text="{Binding Label}" VerticalAlignment="Center" />
+          <StackPanel Orientation="Horizontal">
+            <Button x:Name="AppsViewButton" Classes="flat segment first" Classes.active="{Binding IsAppsView}"
+                    Command="{Binding ShowAppsCommand}" Content="Apps" />
+            <Button x:Name="ConnectionsViewButton" Classes="flat segment middle" Classes.active="{Binding IsConnectionsView}"
+                    Command="{Binding ShowConnectionsCommand}" Content="Connections" />
+            <Button x:Name="FirewallViewButton" Classes="flat segment last" Classes.active="{Binding IsFirewallView}"
+                    Command="{Binding ShowFirewallCommand}" Content="Firewall" />
+          </StackPanel>
+        </StackPanel>
+      </DockPanel>
+
+      <!-- What this platform cannot do, the last error, and the result of a firewall change. -->
+      <StackPanel Grid.Row="1" Spacing="8" Margin="0,12,0,0">
+        <Border x:Name="RecordingOffNote" Classes="note" IsVisible="{Binding IsRecordingOff}">
+          <TextBlock Classes="secondary" Text="{x:Static pages:ActivityPageViewModel.RecordingOffText}"
+                     TextWrapping="Wrap" />
+        </Border>
+        <Border x:Name="TrafficNote" Classes="note" IsVisible="{Binding HasTrafficNote}">
+          <TextBlock Classes="secondary" Text="{Binding TrafficNote}" TextWrapping="Wrap" />
+        </Border>
+        <Border x:Name="ConnectionsNote" Classes="note" IsVisible="{Binding HasConnectionsNote}">
+          <TextBlock Classes="secondary" Text="{x:Static pages:ActivityPageViewModel.ConnectionsUnavailableText}"
+                     TextWrapping="Wrap" />
+        </Border>
+        <TextBlock x:Name="ActivityErrorText" Classes="crit" FontSize="{StaticResource Helm.FontSize.Small}"
+                   Text="{Binding ErrorText}" IsVisible="{Binding HasError}" TextWrapping="Wrap" />
+        <Border x:Name="ActionMessagePanel" Classes="note" Classes.failed="{Binding ActionFailed}"
+                IsVisible="{Binding HasActionMessage}">
+          <TextBlock x:Name="ActionMessageText" Classes="message" Classes.failed="{Binding ActionFailed}"
+                     Text="{Binding ActionMessage}" TextWrapping="Wrap" />
+        </Border>
+      </StackPanel>
+
+      <Panel Grid.Row="2" Margin="0,12,0,0">
+        <network:ActivityAppsView IsVisible="{Binding IsAppsView}" />
+        <network:ActivityConnectionsView IsVisible="{Binding IsConnectionsView}" />
+        <network:FirewallPanelView IsVisible="{Binding IsFirewallView}" />
+      </Panel>
+    </Grid>
+
+    <!-- Confirmation of a firewall change, over the page. -->
+    <Border x:Name="ConfirmLayer" Classes="scrim" IsVisible="{Binding IsConfirming}">
+      <Border x:Name="ConfirmDialog" Classes="overlay" Width="500" HorizontalAlignment="Center" VerticalAlignment="Center"
+              Padding="20,16">
+        <StackPanel Spacing="14">
+          <TextBlock Classes="micro" Text="{Binding ConfirmTitle}" />
+          <TextBlock x:Name="ConfirmText" Text="{Binding ConfirmText}" TextWrapping="Wrap" LineHeight="20" />
+          <TextBlock x:Name="ConfirmProgram" Classes="mono secondary" FontSize="{StaticResource Helm.FontSize.Small}"
+                     Text="{Binding ConfirmProgram}" TextWrapping="Wrap"
+                     IsVisible="{Binding ConfirmProgram, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <StackPanel Spacing="8" IsVisible="{Binding IsBlockConfirm}">
+            <TextBlock Classes="micro muted" Text="DIRECTION" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ToggleButton x:Name="BlockOutboundToggle" Classes="chip" IsChecked="{Binding BlockOutbound}"
+                            Content="Outgoing" ToolTip.Tip="Connections the application opens (the usual choice)" />
+              <ToggleButton x:Name="BlockInboundToggle" Classes="chip" IsChecked="{Binding BlockInbound}"
+                            Content="Incoming" ToolTip.Tip="Connections others open to the application" />
+            </StackPanel>
+          </StackPanel>
+          <TextBlock x:Name="ElevationHint" Classes="muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                     Text="{Binding ElevationHint}" TextWrapping="Wrap"
+                     IsVisible="{Binding ElevationHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button x:Name="CancelChangeButton" Classes="action" Content="Cancel" Command="{Binding CancelChangeCommand}" />
+            <Button x:Name="ConfirmChangeButton" Classes="action danger" Content="{Binding ConfirmButtonText}"
+                    Command="{Binding ConfirmChangeCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Panel>
+</UserControl>

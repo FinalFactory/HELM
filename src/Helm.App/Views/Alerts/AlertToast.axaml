@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:alerts="using:Helm.App.ViewModels.Alerts"
+             x:Class="Helm.App.Views.Alerts.AlertToast"
+             x:DataType="alerts:AlertToastViewModel">
+  <UserControl.Styles>
+    <!-- The bar carries the alert's severity: amber for a warning, red for a critical alert. -->
+    <Style Selector="Rectangle.bar">
+      <Setter Property="Fill" Value="{StaticResource Helm.Brush.State.Warn}" />
+    </Style>
+    <Style Selector="Rectangle.bar.crit">
+      <Setter Property="Fill" Value="{StaticResource Helm.Brush.State.Crit}" />
+    </Style>
+    <Style Selector="TextBlock.micro.warn.crit">
+      <Setter Property="Foreground" Value="{StaticResource Helm.Brush.State.Crit}" />
+    </Style>
+  </UserControl.Styles>
+  <!-- The corner notice when an alert starts: a warning bar, the rule, the sensor and value, the condition. -->
+  <Border Classes="overlay" Width="360">
+    <Grid ColumnDefinitions="3,*,Auto">
+      <Rectangle x:Name="SeverityBar" Classes="bar" Classes.crit="{Binding Alert.IsCritical, FallbackValue=False}" />
+      <StackPanel Grid.Column="1" Spacing="3" Margin="14,10,8,12">
+        <TextBlock x:Name="ToastLabel" Classes="micro warn" Classes.crit="{Binding Alert.IsCritical, FallbackValue=False}"
+                   Text="{Binding Alert.SeverityLabel, FallbackValue=ALERT}" />
+        <TextBlock x:Name="ToastTitle" Text="{Binding Alert.RuleName, FallbackValue=''}" FontWeight="Medium"
+                   TextTrimming="CharacterEllipsis" />
+        <TextBlock Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}" TextTrimming="CharacterEllipsis">
+          <Run Text="{Binding Alert.SensorName, FallbackValue=''}" Foreground="{StaticResource Helm.Brush.Text.Secondary}" /><Run
+            Text=" · " Foreground="{StaticResource Helm.Brush.Text.Muted}" /><Run Text="{Binding Alert.ValueText, FallbackValue=''}" />
+        </TextBlock>
+        <TextBlock Classes="muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                   Text="{Binding Alert.ConditionText, FallbackValue=''}" TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+      <Button Grid.Column="2" Classes="flat link" Content="✕" VerticalAlignment="Top" Margin="0,6,6,0"
+              Command="{Binding DismissCommand}" ToolTip.Tip="Dismiss" />
+    </Grid>
+  </Border>
+</UserControl>

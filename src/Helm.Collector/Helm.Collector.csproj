@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- WinExe: no console window when Windows starts it at login or the app starts it; "foreground" attaches to the
+         terminal. Same as Exe on Linux and macOS. -->
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Helm.Collector</RootNamespace>
+    <AssemblyName>helm-collector</AssemblyName>
+    <PublishAot>true</PublishAot>
+    <IsAotCompatible>true</IsAotCompatible>
+    <OptimizationPreference>Size</OptimizationPreference>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Helm.Ipc\Helm.Ipc.csproj" />
+    <InternalsVisibleTo Include="Helm.Ipc.Tests" />
+  </ItemGroup>
+</Project>

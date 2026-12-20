@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:incidents="using:Helm.App.ViewModels.Incidents"
+             x:Class="Helm.App.Views.Incidents.IncidentToast"
+             x:DataType="incidents:IncidentToastViewModel">
+  <UserControl.Styles>
+    <!-- A recorded incident carries the warning colour; "not recorded" stays muted. -->
+    <Style Selector="Rectangle.bar">
+      <Setter Property="Fill" Value="{StaticResource Helm.Brush.Text.Muted}" />
+    </Style>
+    <Style Selector="Rectangle.bar.recorded">
+      <Setter Property="Fill" Value="{StaticResource Helm.Brush.State.Warn}" />
+    </Style>
+  </UserControl.Styles>
+
+  <!-- The corner notice when an incident was recorded: what HELM found, and Open for the full evidence. -->
+  <Border Classes="overlay" Width="360">
+    <Grid ColumnDefinitions="3,*,Auto">
+      <Rectangle Classes="bar" Classes.recorded="{Binding CanOpen}" />
+      <StackPanel Grid.Column="1" Spacing="4" Margin="14,10,8,12">
+        <TextBlock x:Name="IncidentToastHeading" Classes="micro" Classes.warn="{Binding CanOpen}"
+                   Text="{Binding Heading}" />
+        <TextBlock x:Name="IncidentToastText" Text="{Binding Text}" TextWrapping="Wrap" MaxHeight="54"
+                   TextTrimming="CharacterEllipsis" />
+        <DockPanel>
+          <Button x:Name="OpenIncidentButton" DockPanel.Dock="Right" Classes="flat link" Content="Open"
+                  Foreground="{StaticResource Helm.Brush.Accent}" IsVisible="{Binding CanOpen}"
+                  Command="{Binding OpenCommand}" />
+          <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}" Text="{Binding Detail}"
+                     TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        </DockPanel>
+      </StackPanel>
+      <Button Grid.Column="2" Classes="flat link" Content="✕" VerticalAlignment="Top" Margin="0,6,6,0"
+              Command="{Binding DismissCommand}" ToolTip.Tip="Dismiss" />
+    </Grid>
+  </Border>
+</UserControl>

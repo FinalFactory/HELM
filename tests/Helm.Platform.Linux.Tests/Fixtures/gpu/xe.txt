@@ -1,0 +1,33 @@
+pos:	0
+flags:	02100002
+mnt_id:	27
+ino:	1203
+drm-driver:	xe
+drm-client-id:	4
+drm-pdev:	0000:03:00.0
+drm-total-system:	0
+drm-shared-system:	0
+drm-active-system:	0
+drm-resident-system:	0
+drm-purgeable-system:	0
+drm-total-gtt:	192 KiB
+drm-shared-gtt:	0
+drm-active-gtt:	0
+drm-resident-gtt:	192 KiB
+drm-total-vram0:	23992 KiB
+drm-shared-vram0:	16 MiB
+drm-active-vram0:	0
+drm-resident-vram0:	23992 KiB
+drm-purgeable-vram0:	0
+drm-cycles-rcs:	28257900
+drm-total-cycles-rcs:	7655183225
+drm-cycles-bcs:	0
+drm-total-cycles-bcs:	7655183225
+drm-cycles-vcs:	0
+drm-engine-capacity-vcs:	2
+drm-total-cycles-vcs:	7655183225
+drm-cycles-vecs:	0
+drm-engine-capacity-vecs:	2
+drm-total-cycles-vecs:	7655183225
+drm-cycles-ccs:	0
+drm-total-cycles-ccs:	7655183225

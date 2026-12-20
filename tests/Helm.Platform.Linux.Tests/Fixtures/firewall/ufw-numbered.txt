@@ -1,0 +1,11 @@
+Status: active
+
+     To                         Action      From
+     --                         ------      ----
+[ 1] 22/tcp                     ALLOW IN    Anywhere                  
+[ 2] 10.0.0.5 443/tcp           DENY OUT    Anywhere                   (out)
+[ 3] 5353/udp                   DENY IN     Anywhere                  
+[ 4] Anywhere                   ALLOW IN    192.168.1.0/24            
+[ 5] 22/tcp (v6)                ALLOW IN    Anywhere (v6)             
+[ 6] 5353/udp (v6)              DENY IN     Anywhere (v6)             
+

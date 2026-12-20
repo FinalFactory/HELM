@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Helm.Platform</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Helm.Core\Helm.Core.csproj" />
+    <ProjectReference Include="..\Helm.Platform.Windows\Helm.Platform.Windows.csproj" />
+    <ProjectReference Include="..\Helm.Platform.Linux\Helm.Platform.Linux.csproj" />
+    <ProjectReference Include="..\Helm.Platform.MacOS\Helm.Platform.MacOS.csproj" />
+    <ProjectReference Include="..\Helm.Sensors.Nvml\Helm.Sensors.Nvml.csproj" />
+  </ItemGroup>
+</Project>

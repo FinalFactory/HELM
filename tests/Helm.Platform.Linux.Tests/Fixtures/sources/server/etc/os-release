@@ -1,0 +1,6 @@
+NAME="Fedora Linux"
+VERSION="41 (Workstation Edition)"
+ID=fedora
+# comment line
+PRETTY_NAME="Fedora Linux 41 (Workstation \"Edition\")"
+VERSION_ID=41

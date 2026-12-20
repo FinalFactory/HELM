@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:perf="using:Helm.App.ViewModels.Performance"
+             xmlns:graphs="using:Helm.App.Graphs"
+             x:Class="Helm.App.Views.Performance.GraphPanel"
+             x:DataType="perf:GraphPanelViewModel">
+  <!-- A secondary graph: micro title, current value on the right, one sensor on the page's shared axis and cursor. -->
+  <Border Classes="panel" Padding="14,12,14,10">
+    <DockPanel>
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+        <TextBlock x:Name="ValueText" DockPanel.Dock="Right" Classes="mono" TextWrapping="NoWrap"><Run
+            Text="{Binding Value}" /><Run Text=" " /><Run Text="{Binding Unit}"
+            Foreground="{StaticResource Helm.Brush.Text.Muted}" /></TextBlock>
+        <TextBlock Classes="micro" Text="{Binding Title}" VerticalAlignment="Center" Margin="0,0,8,0"
+                   TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+      </DockPanel>
+      <graphs:TimeGraph x:Name="Graph" Height="112" History="{Binding Context.History}"
+                        Sensor="{Binding GraphSensor}" Now="{Binding Context.Now}" Axis="{Binding Context.Axis}"
+                        CursorModel="{Binding Context.Cursor}" MetricColor="{Binding Color}"
+                        Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" GridDivisions="2" ShowBand="False"
+                        ShowValueLabels="False" ValueFormat="{Binding ValueFormat}" />
+    </DockPanel>
+  </Border>
+</UserControl>

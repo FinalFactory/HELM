@@ -1,0 +1,11 @@
+Status: active
+
+     To                         Action      From
+     --                         ------      ----
+[ 1] OpenSSH                    ALLOW IN    Anywhere                   # ssh from anywhere
+[ 2] 8000:8100/tcp              LIMIT IN    10.0.0.0/8                
+[ 3] Anywhere on eth1           DENY IN     203.0.113.7               
+[ 4] 53/udp                     REJECT OUT  Anywhere                   (out)
+[ 5] Anywhere                   ALLOW FWD   192.168.1.0/24            
+[ 6] 2001:db8::/32 443/tcp      DENY OUT    Anywhere (v6)              (out)
+

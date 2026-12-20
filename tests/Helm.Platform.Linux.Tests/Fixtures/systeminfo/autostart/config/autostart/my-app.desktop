@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name[de]=Meine\sAnwendung
+Name=My App\sNightly
+Exec=/opt/my\app/bin/my-app --minimized %U
+Hidden=false
+X-GNOME-Autostart-enabled=true
+
+[Desktop Action NewWindow]
+Name=New Window
+Exec=/opt/other --new-window
+Hidden=true

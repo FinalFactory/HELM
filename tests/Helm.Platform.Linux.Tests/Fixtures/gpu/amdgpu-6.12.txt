@@ -1,0 +1,29 @@
+pos:	0
+flags:	02100002
+mnt_id:	26
+ino:	1051
+drm-driver:	amdgpu
+drm-client-id:	12
+drm-pdev:	0000:03:00.0
+pasid:	32770
+drm-total-cpu:	0
+drm-shared-cpu:	0
+drm-active-cpu:	0
+drm-resident-cpu:	0
+drm-purgeable-cpu:	0
+drm-total-gtt:	2 MiB
+drm-shared-gtt:	0
+drm-active-gtt:	0
+drm-resident-gtt:	2 MiB
+drm-purgeable-gtt:	0
+drm-total-vram:	300 MiB
+drm-shared-vram:	12 MiB
+drm-active-vram:	0
+drm-resident-vram:	256 MiB
+drm-purgeable-vram:	0
+amd-evicted-vram:	44 MiB
+amd-requested-vram:	300 MiB
+amd-requested-gtt:	2 MiB
+drm-engine-gfx:	123456789 ns
+drm-engine-compute:	5000 ns
+drm-engine-enc:	42 ns

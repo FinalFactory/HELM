@@ -1,0 +1,177 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:settings="using:Helm.App.ViewModels.Settings"
+             x:Class="Helm.App.Views.Settings.AboutView"
+             x:DataType="settings:AboutViewModel">
+  <!-- Facts as label / value rows; values in mono. Resource usage refreshes every few seconds while visible. -->
+  <UserControl.Styles>
+    <Style Selector="TextBlock.key">
+      <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Secondary}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.val">
+      <Setter Property="FontFamily" Value="{StaticResource Helm.Font.Mono}" />
+      <Setter Property="FontSize" Value="{StaticResource Helm.FontSize.Small}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Border.row">
+      <Setter Property="Padding" Value="0,8" />
+      <Setter Property="BorderBrush" Value="{StaticResource Helm.Brush.Line.Faint}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+  </UserControl.Styles>
+
+  <StackPanel Spacing="28">
+    <StackPanel>
+      <Border Padding="0,0,0,8" BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="0,0,0,1">
+        <TextBlock Classes="micro muted" Text="HELM" />
+      </Border>
+      <Border Classes="row">
+        <Grid ColumnDefinitions="240,*" ColumnSpacing="24">
+          <TextBlock Classes="key" Text="Version" />
+          <TextBlock x:Name="VersionText" Grid.Column="1" Classes="val" Text="{Binding Version}" />
+        </Grid>
+      </Border>
+      <Border Classes="row">
+        <Grid ColumnDefinitions="240,*" ColumnSpacing="24">
+          <TextBlock Classes="key" Text="Platform" />
+          <TextBlock Grid.Column="1" Classes="val" Text="{Binding Platform}" />
+        </Grid>
+      </Border>
+      <Border Classes="row">
+        <Grid ColumnDefinitions="240,*" ColumnSpacing="24">
+          <TextBlock Classes="key" Text="Host" />
+          <TextBlock Grid.Column="1" Classes="val" Text="{Binding HostName}" />
+        </Grid>
+      </Border>
+      <Border Classes="row">
+        <Grid ColumnDefinitions="240,*" ColumnSpacing="24">
+          <TextBlock Classes="key" Text="Collector" />
+          <TextBlock x:Name="CollectorText" Grid.Column="1" Classes="val" Text="{Binding Collector}" />
+        </Grid>
+      </Border>
+    </StackPanel>
+
+    <!-- GitHub Releases auto-update (opt-in) -->
+    <StackPanel Spacing="12" DataContext="{Binding Updates}">
+      <Border Padding="0,0,0,8" BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="0,0,0,1">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                     Text="{Binding PackageKindText}" VerticalAlignment="Center" />
+          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <TextBlock Classes="micro muted" Text="UPDATES" VerticalAlignment="Center" />
+            <Border x:Name="UpdateStatusBadge" Classes="chip" Classes.accent="{Binding IsBadgeAccent}"
+                    Classes.warn="{Binding IsBadgeWarn}">
+              <TextBlock Text="{Binding StatusBadge}" />
+            </Border>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <TextBlock x:Name="UpdateStatusMessage" FontSize="{StaticResource Helm.FontSize.Small}"
+                 Text="{Binding StatusMessage}" Classes.crit="{Binding HasError}"
+                 Classes.secondary="{Binding !HasError}" TextWrapping="Wrap" />
+
+      <StackPanel Spacing="4" IsVisible="{Binding IsDownloading}">
+        <ProgressBar x:Name="UpdateDownloadBar" Minimum="0" Maximum="100" Value="{Binding DownloadPercent}" Height="4" />
+        <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                   Text="{Binding DownloadProgressText}" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button x:Name="CheckUpdatesButton" Classes="action" Content="Check for updates"
+                Command="{Binding CheckCommand}" IsEnabled="{Binding CanCheck}" />
+        <Button x:Name="InstallUpdateButton" Classes="action primary" Content="{Binding InstallButtonText}"
+                Command="{Binding InstallCommand}" IsVisible="{Binding ShowInstall}" IsEnabled="{Binding CanInstall}" />
+        <Button x:Name="OpenReleaseButton" Classes="flat link" Content="Release notes"
+                Command="{Binding OpenReleaseCommand}" IsVisible="{Binding ShowOpenRelease}" />
+      </StackPanel>
+
+      <Border Classes="row">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+          <StackPanel Spacing="2" VerticalAlignment="Center">
+            <TextBlock Text="Check for updates on startup" />
+            <TextBlock Classes="muted" FontSize="{StaticResource Helm.FontSize.Small}" TextWrapping="Wrap"
+                       Text="Quietly checks GitHub Releases (FinalFactory/HELM) once at startup; never downloads without asking." />
+          </StackPanel>
+          <ToggleSwitch x:Name="CheckOnStartupToggle" Grid.Column="1" IsChecked="{Binding CheckOnStartup}"
+                        OnContent="" OffContent="" VerticalAlignment="Center"
+                        AutomationProperties.Name="Check for updates on startup" />
+        </Grid>
+      </Border>
+
+      <Border Classes="row">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+          <StackPanel Spacing="2" VerticalAlignment="Center">
+            <TextBlock Text="Include pre-releases" />
+            <TextBlock Classes="muted" FontSize="{StaticResource Helm.FontSize.Small}" TextWrapping="Wrap"
+                       Text="Also offer beta and release-candidate builds." />
+          </StackPanel>
+          <ToggleSwitch x:Name="IncludePrereleasesToggle" Grid.Column="1" IsChecked="{Binding IncludePrereleases}"
+                        OnContent="" OffContent="" VerticalAlignment="Center"
+                        AutomationProperties.Name="Include pre-releases" />
+        </Grid>
+      </Border>
+    </StackPanel>
+
+    <StackPanel>
+      <Border Padding="0,0,0,8" BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="0,0,0,1">
+        <TextBlock Classes="micro muted" Text="WHAT HELM COSTS" />
+      </Border>
+      <Border Classes="row">
+        <Grid ColumnDefinitions="240,*" ColumnSpacing="24">
+          <TextBlock Classes="key" Text="CPU, last minute" />
+          <TextBlock x:Name="CpuUsageText" Grid.Column="1" Classes="val" Text="{Binding CpuText}" />
+        </Grid>
+      </Border>
+      <Border Classes="row">
+        <Grid ColumnDefinitions="240,*" ColumnSpacing="24">
+          <TextBlock Classes="key" Text="Memory" />
+          <TextBlock Grid.Column="1" Classes="val">
+            <Run Text="{Binding MemoryText}" /><Run Text=" · " Foreground="{StaticResource Helm.Brush.Text.Muted}" /><Run
+              Text="{Binding WorkingSetText}" Foreground="{StaticResource Helm.Brush.Text.Secondary}" />
+          </TextBlock>
+        </Grid>
+      </Border>
+      <Border Classes="row">
+        <Grid ColumnDefinitions="240,*" ColumnSpacing="24">
+          <TextBlock Classes="key" Text="History file" />
+          <TextBlock Grid.Column="1" Classes="val" Text="{Binding HistoryFileText}" />
+        </Grid>
+      </Border>
+      <Border Classes="row">
+        <Grid ColumnDefinitions="240,*" ColumnSpacing="24">
+          <TextBlock Classes="key" Text="Sampling" />
+          <TextBlock Grid.Column="1" Classes="val" Text="{Binding TickText}" />
+        </Grid>
+      </Border>
+    </StackPanel>
+
+    <StackPanel IsVisible="{Binding HasDiagnostics}">
+      <Border Padding="0,0,0,8" BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="0,0,0,1">
+        <TextBlock Classes="micro muted" Text="WHAT IS MISSING AND WHY" />
+      </Border>
+      <ItemsControl ItemsSource="{Binding Diagnostics}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <Border Classes="row">
+              <TextBlock Classes="secondary" FontSize="{StaticResource Helm.FontSize.Small}" Text="{Binding}"
+                         TextWrapping="Wrap" />
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+
+    <StackPanel Spacing="8">
+      <Border Padding="0,0,0,8" BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="0,0,0,1">
+        <TextBlock Classes="micro muted" Text="LICENSES" />
+      </Border>
+      <TextBlock Classes="secondary" FontSize="{StaticResource Helm.FontSize.Small}" TextWrapping="Wrap"
+                 Text="HELM uses Avalonia, CommunityToolkit.Mvvm and Tomlyn, and ships the Barlow and JetBrains Mono fonts." />
+      <Button x:Name="NoticesButton" Classes="action" Content="Third-party notices" HorizontalAlignment="Left"
+              Command="{Binding OpenNoticesCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

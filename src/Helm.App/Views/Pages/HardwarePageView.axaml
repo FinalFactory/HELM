@@ -1,0 +1,221 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Helm.App.ViewModels.Pages"
+             xmlns:perf="using:Helm.App.ViewModels.Performance"
+             x:Class="Helm.App.Views.Pages.HardwarePageView"
+             x:DataType="pages:HardwarePageViewModel">
+  <!--
+    Static system information and devices on the left with provider health; on the right the full sensor tree of every
+    component (virtualised), with search and per-sensor on-demand switches.
+  -->
+  <Grid ColumnDefinitions="360,*" ColumnSpacing="12" Margin="14">
+    <ScrollViewer x:Name="InfoScroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="12">
+        <Border x:Name="SystemPanel" Classes="panel" Padding="14,12">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="micro" Text="SYSTEM" Margin="0,0,0,2" />
+            <ItemsControl ItemsSource="{Binding SystemFacts}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="perf:FactViewModel">
+                  <Grid ColumnDefinitions="88,*" ColumnSpacing="12" MinHeight="20">
+                    <TextBlock Classes="secondary" Text="{Binding Label}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}"
+                               Text="{Binding Value}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Grid ColumnDefinitions="88,*" ColumnSpacing="12" MinHeight="20">
+              <TextBlock Classes="secondary" Text="Uptime" VerticalAlignment="Center" />
+              <TextBlock x:Name="UptimeText" Grid.Column="1" Classes="mono"
+                         FontSize="{StaticResource Helm.FontSize.Small}" Text="{Binding Uptime}"
+                         VerticalAlignment="Center" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <Border x:Name="DevicesPanel" Classes="panel" Padding="14,12">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="micro" Text="DEVICES" />
+            <ItemsControl x:Name="DeviceList" ItemsSource="{Binding Devices}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="12" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="perf:HardwareDeviceViewModel">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="micro muted" Text="{Binding Kind}" FontSize="10" />
+                    <TextBlock Text="{Binding Name}" FontWeight="Medium" TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding Id}" />
+                    <ItemsControl ItemsSource="{Binding Facts}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="perf:FactViewModel">
+                          <Grid ColumnDefinitions="120,*" ColumnSpacing="12" MinHeight="18">
+                            <TextBlock Classes="secondary" FontSize="{StaticResource Helm.FontSize.Small}"
+                                       Text="{Binding Label}" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="1" Classes="mono muted"
+                                       FontSize="{StaticResource Helm.FontSize.Micro}" Text="{Binding Value}"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                       ToolTip.Tip="{Binding Value}" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Border x:Name="ProvidersPanel" Classes="panel">
+          <StackPanel>
+            <TextBlock Classes="micro" Text="PROVIDERS" Margin="14,12,14,8" />
+            <Border Classes="tablehead">
+              <Grid ColumnDefinitions="*,56,40,64" ColumnSpacing="8">
+                <TextBlock Text="NAME" />
+                <TextBlock Grid.Column="1" Text="STATE" />
+                <TextBlock Grid.Column="2" Text="SENS." HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="3" Text="AVG" HorizontalAlignment="Right" />
+              </Grid>
+            </Border>
+            <ItemsControl x:Name="ProviderList" ItemsSource="{Binding Providers}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="perf:ProviderRowViewModel">
+                  <Border Classes="row" Padding="14,6">
+                    <StackPanel Spacing="3">
+                      <Grid ColumnDefinitions="*,56,40,64" ColumnSpacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                          <Ellipse Width="6" Height="6" VerticalAlignment="Center" Classes="state"
+                                   Classes.live="{Binding IsHealthy}" Classes.warn="{Binding IsFailing}"
+                                   Classes.crit="{Binding IsFaulted}" />
+                          <TextBlock Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}"
+                                     Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                                   Text="{Binding StateText}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                                   Text="{Binding SensorsText}" HorizontalAlignment="Right"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="3" Classes="mono" FontSize="{StaticResource Helm.FontSize.Micro}"
+                                   Text="{Binding AverageText}" HorizontalAlignment="Right"
+                                   VerticalAlignment="Center" />
+                      </Grid>
+                      <TextBlock Classes="mono crit" FontSize="{StaticResource Helm.FontSize.Micro}"
+                                 Text="{Binding LastError}" IsVisible="{Binding HasError}" TextWrapping="Wrap"
+                                 Margin="13,0,0,0" />
+                      <TextBlock Classes="muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                                 Text="{Binding Diagnostics}" IsVisible="{Binding HasDiagnostics}" TextWrapping="Wrap"
+                                 Margin="13,0,0,0" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Border x:Name="DiagnosticsPanel" Classes="panel" Padding="14,12" IsVisible="{Binding HasDiagnostics}">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="micro" Text="DIAGNOSTICS" />
+            <ItemsControl ItemsSource="{Binding Diagnostics}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="x:String">
+                  <TextBlock Classes="secondary" FontSize="{StaticResource Helm.FontSize.Small}" Text="{Binding}"
+                             TextWrapping="Wrap" Margin="0,0,0,4" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Border Grid.Column="1" Classes="panel">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="14,10" ColumnSpacing="10">
+          <TextBlock Classes="micro" Text="SENSORS" VerticalAlignment="Center" />
+          <TextBlock x:Name="CountText" Grid.Column="1" Classes="mono muted"
+                     FontSize="{StaticResource Helm.FontSize.Small}" Text="{Binding CountText}"
+                     VerticalAlignment="Center" />
+          <Border Grid.Column="2" Classes="field" Height="26" Padding="8,0">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="micro muted" Text="SEARCH" LetterSpacing="1.32" VerticalAlignment="Center" />
+              <TextBox x:Name="SensorSearchBox" Classes="bare" Width="180" FontSize="{StaticResource Helm.FontSize.Small}"
+                       PlaceholderText="name or id" Text="{Binding SearchText}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <Border DockPanel.Dock="Top" Classes="tablehead">
+          <Grid ColumnDefinitions="*,92,80,80,104,128,76" ColumnSpacing="12">
+            <TextBlock Text="SENSOR" />
+            <TextBlock Grid.Column="1" Text="VALUE" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="2" Text="MIN" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="3" Text="MAX" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="4" Text="PROVIDER" />
+            <TextBlock Grid.Column="5" Text="ROLE" />
+            <TextBlock Grid.Column="6" Text="COST" />
+          </Grid>
+        </Border>
+
+        <TextBlock DockPanel.Dock="Top" Classes="secondary" Margin="14,12" IsVisible="{Binding HasNoMatches}"
+                   Text="No sensor or component matches the search." />
+
+        <ListBox x:Name="SensorTree" Classes="table" ItemsSource="{Binding Rows}">
+          <ListBox.DataTemplates>
+            <DataTemplate DataType="perf:ComponentNodeViewModel">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="6" Margin="{Binding Indent}" VerticalAlignment="Center">
+                  <Button x:Name="ExpandButton" Classes="flat expander" Command="{Binding ToggleCommand}"
+                          AutomationProperties.Name="{Binding Name, StringFormat='Expand or collapse {0}'}"
+                          IsVisible="{Binding HasContent}" VerticalAlignment="Center">
+                    <Panel Width="8" Height="8">
+                      <Path Data="M0,1.5 L8,1.5 L4,6.5 Z" Fill="{StaticResource Helm.Brush.Text.Secondary}"
+                            IsVisible="{Binding IsExpanded}" />
+                      <Path Data="M1.5,0 L6.5,4 L1.5,8 Z" Fill="{StaticResource Helm.Brush.Text.Secondary}"
+                            IsVisible="{Binding !IsExpanded}" />
+                    </Panel>
+                  </Button>
+                  <TextBlock Text="{Binding Name}" FontWeight="Medium" VerticalAlignment="Center"
+                             TextTrimming="CharacterEllipsis" MaxWidth="320" />
+                  <TextBlock Classes="micro muted" FontSize="10" Text="{Binding KindText}" VerticalAlignment="Center" />
+                  <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}" Text="{Binding Id}"
+                             VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="240" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                           Text="{Binding SensorCountText}" VerticalAlignment="Center" />
+              </Grid>
+            </DataTemplate>
+            <DataTemplate DataType="perf:SensorRowViewModel">
+              <Grid ColumnDefinitions="*,92,80,80,104,128,76" ColumnSpacing="12">
+                <TextBlock Margin="{Binding Indent}" Text="{Binding Name}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" ToolTip.Tip="{Binding Id}" />
+                <TextBlock Grid.Column="1" Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}"
+                           Text="{Binding Value}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                           Text="{Binding MinimumText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="3" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                           Text="{Binding MaximumText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="4" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                           Text="{Binding Provider}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="5" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                           Text="{Binding RoleText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           ToolTip.Tip="{Binding RoleText}" />
+                <Panel Grid.Column="6" VerticalAlignment="Center">
+                  <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                             Text="{Binding CostText}" IsVisible="{Binding !IsOnDemand}" />
+                  <ToggleButton Classes="chip" IsChecked="{Binding IsRequested}" IsVisible="{Binding IsOnDemand}"
+                                Content="on demand" HorizontalAlignment="Left" />
+                </Panel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.DataTemplates>
+        </ListBox>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

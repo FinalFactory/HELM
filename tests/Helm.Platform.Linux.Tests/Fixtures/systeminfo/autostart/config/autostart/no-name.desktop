@@ -1,0 +1,4 @@
+[Desktop Entry]
+Type=Application
+Exec=/usr/bin/syncthing serve --no-browser
+X-GNOME-Autostart-enabled=False

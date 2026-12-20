@@ -1,0 +1,71 @@
+processor	: 0
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 106
+model name	: Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz
+stepping	: 6
+cpu MHz		: 2000.000
+physical id	: 0
+flags		: fpu vme de pse tsc msr pae mce
+
+processor	: 1
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 106
+model name	: Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz
+stepping	: 6
+cpu MHz		: 2000.000
+physical id	: 0
+flags		: fpu vme de pse tsc msr pae mce
+
+processor	: 2
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 106
+model name	: Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz
+stepping	: 6
+cpu MHz		: 2000.000
+physical id	: 0
+flags		: fpu vme de pse tsc msr pae mce
+
+processor	: 8
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 106
+model name	: Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz
+stepping	: 6
+cpu MHz		: 2000.000
+physical id	: 1
+flags		: fpu vme de pse tsc msr pae mce
+
+processor	: 9
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 106
+model name	: Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz
+stepping	: 6
+cpu MHz		: 2000.000
+physical id	: 1
+flags		: fpu vme de pse tsc msr pae mce
+
+processor	: 10
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 106
+model name	: Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz
+stepping	: 6
+cpu MHz		: 2000.000
+physical id	: 1
+flags		: fpu vme de pse tsc msr pae mce
+
+processor	: 11
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 106
+model name	: Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz
+stepping	: 6
+cpu MHz		: 2000.000
+physical id	: 1
+flags		: fpu vme de pse tsc msr pae mce
+
+

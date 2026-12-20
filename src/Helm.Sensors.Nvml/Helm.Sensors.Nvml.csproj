@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Helm.Sensors.Nvml</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Helm.Core\Helm.Core.csproj" />
+    <InternalsVisibleTo Include="Helm.Sensors.Nvml.Tests" />
+  </ItemGroup>
+</Project>

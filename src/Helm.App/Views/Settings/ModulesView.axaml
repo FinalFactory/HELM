@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:settings="using:Helm.App.ViewModels.Settings"
+             x:Class="Helm.App.Views.Settings.ModulesView"
+             x:DataType="settings:ModulesViewModel">
+  <!--
+    One row per module: switch, name with state chips, description, providers, and the cost on the right. A row with
+    an accent mark is switched but not applied yet.
+  -->
+  <StackPanel>
+    <TextBlock Classes="muted" IsVisible="{Binding IsEmpty}" TextWrapping="Wrap"
+               Text="This session reports no modules: its data source cannot be configured from here." />
+    <ItemsControl x:Name="ModuleList" ItemsSource="{Binding Rows}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate DataType="settings:ModuleRowViewModel">
+          <Border Padding="0,14" BorderBrush="{StaticResource Helm.Brush.Line.Faint}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+              <ToggleSwitch IsChecked="{Binding IsEnabled}" VerticalAlignment="Top" Margin="0,-4,0,0"
+                            AutomationProperties.Name="{Binding Name}" />
+              <StackPanel Grid.Column="1" Spacing="5">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{Binding Name}" FontWeight="Medium" VerticalAlignment="Center" />
+                  <Border Classes="chip" IsVisible="{Binding IsLoaded}">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <Ellipse Width="5" Height="5" Fill="{StaticResource Helm.Brush.State.Ok}" VerticalAlignment="Center" />
+                      <TextBlock Text="LOADED" />
+                    </StackPanel>
+                  </Border>
+                  <Border Classes="chip muted" IsVisible="{Binding IsOff}">
+                    <TextBlock Text="OFF" />
+                  </Border>
+                  <Border Classes="chip warn" IsVisible="{Binding IsRestartPending}">
+                    <TextBlock Text="RESTART PENDING" />
+                  </Border>
+                  <Rectangle Classes="navdot" Classes.on="{Binding IsChanged}" ToolTip.Tip="Changed, not applied yet" />
+                </StackPanel>
+                <TextBlock Classes="secondary" Text="{Binding Description}" TextWrapping="Wrap" MaxWidth="720"
+                           HorizontalAlignment="Left" />
+                <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                           IsVisible="{Binding HasProviders}" TextTrimming="CharacterEllipsis">
+                  <Run Text="providers " /><Run Text="{Binding ProvidersText}" />
+                </TextBlock>
+                <TextBlock Classes="warn" FontSize="{StaticResource Helm.FontSize.Small}"
+                           IsVisible="{Binding NeedsRestartToRelease}" TextWrapping="Wrap"
+                           Text="Stops sampling at once; its native memory is released at the next start." />
+              </StackPanel>
+              <TextBlock Grid.Column="2" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                         Text="{Binding Cost}" IsVisible="{Binding HasCost}" VerticalAlignment="Top"
+                         HorizontalAlignment="Right" />
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

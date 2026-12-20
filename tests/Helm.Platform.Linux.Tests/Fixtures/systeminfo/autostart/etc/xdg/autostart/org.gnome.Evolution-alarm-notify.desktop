@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Evolution Alarm Notify
+Name[de]=Evolution-Erinnerungen
+Comment=Calendar event notifications
+Icon=appointment-soon
+Exec=/usr/libexec/evolution-data-server/evolution-alarm-notify
+Terminal=false
+Categories=
+OnlyShowIn=GNOME;Unity;XFCE;Dawati;MATE;
+NoDisplay=true
+X-GNOME-Autostart-Phase=Applications
+X-GNOME-AutoRestart=true

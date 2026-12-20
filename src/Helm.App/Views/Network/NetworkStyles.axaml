@@ -1,0 +1,84 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!--
+    Network activity: the system tables' cells (mono, one line, trimmed, numbers right-aligned), the middle button of a
+    three-way segment, calm notes, row actions that appear on hover or selection, dimmed idle rows, and the scrim
+    behind the confirmation dialog. Colours only through the tokens.
+  -->
+  <StyleInclude Source="avares://helm/Views/SystemLists/SystemListStyles.axaml" />
+
+  <Style Selector="Button.segment.middle /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderThickness" Value="0,1,1,1" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+
+  <!-- A calm note: what the platform cannot measure. Hairline frame, no state colour. -->
+  <Style Selector="Border.note">
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Panel}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Helm.Brush.Line}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Helm.Radius}" />
+    <Setter Property="Padding" Value="12,8" />
+  </Style>
+  <Style Selector="Border.note.failed">
+    <Setter Property="BorderBrush" Value="{StaticResource Helm.Brush.State.Crit}" />
+  </Style>
+
+  <!-- Behind a dialog: the page dimmed, clicks stop here. -->
+  <Style Selector="Border.scrim">
+    <Setter Property="Background" Value="#B30B0E13" />
+  </Style>
+
+  <!-- The destructive action of a dialog. -->
+  <Style Selector="Button.action.danger /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{StaticResource Helm.Brush.State.Crit}" />
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.State.Crit}" />
+  </Style>
+  <Style Selector="Button.action.danger:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{StaticResource Helm.Brush.Line}" />
+    <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Muted}" />
+  </Style>
+
+  <!--
+    Row actions ("Block") show on the hovered or selected row only, so the table stays quiet. The style hides their
+    panel: the button's own visibility is bound (only applications with a known program can be blocked).
+  -->
+  <Style Selector="ListBoxItem Panel.rowaction">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="ListBoxItem:pointerover Panel.rowaction">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector="ListBoxItem:selected Panel.rowaction">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector="Button.rowbutton">
+    <Setter Property="Padding" Value="8,1" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="FontSize" Value="{StaticResource Helm.FontSize.Micro}" />
+  </Style>
+
+  <!-- Applications without an open socket now: active earlier in the range only. -->
+  <Style Selector="Grid.idle">
+    <Setter Property="Opacity" Value="0.5" />
+  </Style>
+
+  <!-- Section labels inside a panel. -->
+  <Style Selector="TextBlock.section">
+    <Setter Property="Margin" Value="0,16,0,6" />
+  </Style>
+
+  <!-- Compact two-line rows of the detail lists. -->
+  <Style Selector="Border.detailrow">
+    <Setter Property="Padding" Value="0,5" />
+    <Setter Property="BorderBrush" Value="{StaticResource Helm.Brush.Line.Faint}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+
+  <!-- Traffic legend swatch. -->
+  <Style Selector="Rectangle.swatch">
+    <Setter Property="Width" Value="10" />
+    <Setter Property="Height" Value="2" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+</Styles>

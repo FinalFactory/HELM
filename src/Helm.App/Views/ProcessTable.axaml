@@ -1,0 +1,105 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Helm.App.ViewModels"
+             xmlns:proc="using:Helm.App.Views.Processes"
+             x:Class="Helm.App.Views.ProcessTable"
+             x:DataType="vm:ProcessTableViewModel">
+  <!--
+    Process list: neutral rows, a thin inline bar per value, status as a small dot in the row margin. Grouped by
+    application with a ×count (expandable on the Processes page), flat, or as a tree. Header and rows share the
+    ProcessColumnsPanel geometry, so the user's column choice and order apply to both; rows draw their cells
+    (ProcessRowPanel), so many columns stay cheap. The list is virtualised, so
+    hundreds of processes cost only the visible rows. Columns that do not fit scroll sideways, header and rows together.
+  -->
+  <UserControl.Styles>
+    <Style Selector="Ellipse.status">
+      <Setter Property="Width" Value="5" />
+      <Setter Property="Height" Value="5" />
+      <Setter Property="Fill" Value="{StaticResource Helm.Brush.Accent}" />
+    </Style>
+    <Style Selector="Ellipse.status.hot">
+      <Setter Property="Fill" Value="{StaticResource Helm.Brush.State.Warn}" />
+    </Style>
+    <Style Selector="Button.expander">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Path.chevron">
+      <Setter Property="Stroke" Value="{StaticResource Helm.Brush.Text.Muted}" />
+      <Setter Property="StrokeThickness" Value="1.2" />
+      <Setter Property="Width" Value="8" />
+      <Setter Property="Height" Value="8" />
+      <Setter Property="Stretch" Value="None" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="RenderTransform" Value="none" />
+    </Style>
+    <Style Selector="Path.chevron.expanded">
+      <Setter Property="RenderTransform" Value="rotate(90deg)" />
+    </Style>
+    <Style Selector="Button.expander:pointerover Path.chevron">
+      <Setter Property="Stroke" Value="{StaticResource Helm.Brush.Text.Primary}" />
+    </Style>
+    <Style Selector="Button.header.indented">
+      <Setter Property="Padding" Value="16,0,0,0" />
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel>
+    <Grid x:Name="Toolbar" DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="14,10" ColumnSpacing="10">
+      <TextBlock Classes="micro" Text="PROCESSES" VerticalAlignment="Center" />
+      <TextBlock x:Name="CountText" Grid.Column="1" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                 Text="{Binding ProcessCountText}" VerticalAlignment="Center" />
+      <Border Grid.Column="2" Classes="field" Height="26" Padding="8,0">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Classes="micro muted" Text="FILTER" LetterSpacing="1.32" VerticalAlignment="Center" />
+          <TextBox x:Name="FilterBox" Classes="bare" Width="110" FontSize="{StaticResource Helm.FontSize.Small}"
+                   PlaceholderText="name or PID" Text="{Binding FilterText}" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <Border DockPanel.Dock="Top" Height="28" Padding="14,0" BorderBrush="{StaticResource Helm.Brush.Line}"
+            BorderThickness="0,1">
+      <!-- Scrolled sideways with the rows (OnRowsScrolled); its own bar stays hidden. -->
+      <ScrollViewer x:Name="HeaderScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+        <proc:ProcessHeaderPanel x:Name="HeaderColumns" Table="{Binding}" />
+      </ScrollViewer>
+    </Border>
+
+    <Panel>
+    <ListBox x:Name="RowList" Classes="table" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+             ScrollViewer.HorizontalScrollBarVisibility="Auto">
+      <ListBox.ItemTemplate>
+        <DataTemplate DataType="vm:ProcessRowViewModel">
+          <Panel>
+            <!-- Status dot in the row's left margin, so names stay aligned. -->
+            <Ellipse Classes="status" Classes.hot="{Binding IsHot}" IsVisible="{Binding HasStatus}"
+                     HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-10,0,0,0" />
+            <!-- The name cell is a control; every other column is drawn by the row panel from the row's values. -->
+            <proc:ProcessRowPanel>
+              <DockPanel Margin="{Binding Indent}">
+                <Button DockPanel.Dock="Left" Classes="flat expander" IsVisible="{Binding ShowExpanderSlot}"
+                        AutomationProperties.Name="{Binding Name, StringFormat='Expand or collapse {0}'}"
+                        IsHitTestVisible="{Binding IsExpandable}" Command="{Binding ToggleExpandCommand}"
+                        CommandParameter="{Binding}">
+                  <Path Classes="chevron" Classes.expanded="{Binding IsExpanded}" IsVisible="{Binding IsExpandable}"
+                        Data="M2,0.5 L5.5,4 L2,7.5" />
+                </Button>
+                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
+                  <Run Text="{Binding Name}" />
+                  <Run Text="{Binding CountText}" FontFamily="{StaticResource Helm.Font.Mono}"
+                       FontSize="{StaticResource Helm.FontSize.Micro}" Foreground="{StaticResource Helm.Brush.Text.Muted}" />
+                </TextBlock>
+              </DockPanel>
+            </proc:ProcessRowPanel>
+          </Panel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <!-- Before the first process list (the session has just started): calm, not an empty-looking table. -->
+    <TextBlock x:Name="CollectingText" Classes="muted" Text="Collecting …" HorizontalAlignment="Center"
+               VerticalAlignment="Top" Margin="0,24,0,0" IsVisible="{Binding IsCollecting}" />
+    </Panel>
+  </DockPanel>
+</UserControl>

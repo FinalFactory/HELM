@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Helm.App.ViewModels"
+             xmlns:views="using:Helm.App.Views"
+             xmlns:graphs="using:Helm.App.Graphs"
+             x:Class="Helm.App.Views.VitalTile"
+             x:DataType="vm:VitalViewModel">
+  <!-- One vital as a graph card: colour dot + micro label, headline value with unit, sub-line, and the vital's history
+       filling the rest of the card. A vital this machine has no sensor for explains that instead of an empty graph.
+       In a small card the value always stays whole: the legend and the "/ total" suffix give way first, the sub-line
+       is trimmed, a low card drops the sub-line (VitalTile.UpdateDensity), and the value itself is only ever scaled
+       down, never cut to an ellipsis. -->
+  <Border x:Name="Card" Classes="panel" Padding="14,12,14,10">
+    <Grid RowDefinitions="Auto,*">
+      <StackPanel Spacing="2" Margin="0,0,0,8">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <Rectangle Width="6" Height="6" Fill="{Binding Brush}" VerticalAlignment="Center" />
+            <TextBlock x:Name="LabelText" Classes="micro" Text="{Binding Label}" />
+          </StackPanel>
+          <!-- Which line is which, when the card draws two; hidden when it does not fit next to the label. -->
+          <views:FitOrHide x:Name="LegendHost" Grid.Column="1" HorizontalAlignment="Right" IsVisible="{Binding HasLegend}">
+            <StackPanel x:Name="Legend" Orientation="Horizontal" Spacing="10" VerticalAlignment="Top" Margin="0,1,0,0">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Rectangle Width="12" Height="2" Fill="{Binding Brush}" VerticalAlignment="Center" />
+                <TextBlock Classes="micro muted" Text="{Binding PrimaryLegend}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Rectangle Width="12" Height="1" Fill="{Binding SecondaryBrush}" VerticalAlignment="Center" />
+                <TextBlock Classes="micro muted" Text="{Binding SecondaryLegend}" />
+              </StackPanel>
+            </StackPanel>
+          </views:FitOrHide>
+        </Grid>
+        <DockPanel>
+          <Viewbox DockPanel.Dock="Left" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left">
+            <TextBlock x:Name="ValueText" Classes="value" FontSize="{StaticResource Helm.FontSize.Headline}"
+                       TextWrapping="NoWrap"><Run Text="{Binding Value}" /><Run
+                Text=" " FontSize="{StaticResource Helm.FontSize.Small}" /><Run Text="{Binding Unit}"
+                FontSize="{StaticResource Helm.FontSize.Small}" FontWeight="Normal"
+                Foreground="{StaticResource Helm.Brush.Text.Muted}" /></TextBlock>
+          </Viewbox>
+          <views:FitOrHide x:Name="SuffixHost" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+            <TextBlock x:Name="SuffixText" Classes="value" FontSize="{StaticResource Helm.FontSize.Small}"
+                       FontWeight="Normal" Foreground="{StaticResource Helm.Brush.Text.Muted}" Margin="0,0,0,5"
+                       Text="{Binding Suffix}" TextWrapping="NoWrap" />
+          </views:FitOrHide>
+        </DockPanel>
+        <TextBlock x:Name="SubText" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                   Text="{Binding Sub}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+      </StackPanel>
+
+      <graphs:TimeGraph x:Name="Graph" Grid.Row="1" MinHeight="40" IsVisible="{Binding HasData}"
+                        History="{Binding History}" Sensor="{Binding Sensor}"
+                        SecondarySensor="{Binding SecondarySensor}" SecondaryColor="{Binding SecondaryColor}"
+                        Now="{Binding Now}" Axis="{Binding Axis}" CursorModel="{Binding Cursor}"
+                        MetricColor="{Binding Color}" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}"
+                        GridDivisions="2" ShowBand="False" ValueFormat="{Binding ValueFormat}"
+                        AxisFormat="{Binding AxisFormat}" ScaleCeiling="{Binding ScaleCeiling}"
+                        Markers="{Binding Markers}" MarkerCommand="{Binding MarkerCommand}" />
+      <TextBlock x:Name="NoDataText" Grid.Row="1" Classes="secondary" Text="{Binding EmptyText}"
+                 IsVisible="{Binding !HasData}" TextWrapping="Wrap" TextAlignment="Center"
+                 HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0" />
+    </Grid>
+  </Border>
+</UserControl>

@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Helm.App.ViewModels.Pages"
+             xmlns:net="using:Helm.App.ViewModels.Network"
+             x:Class="Helm.App.Views.Network.ActivityConnectionsView"
+             x:DataType="pages:ActivityPageViewModel">
+  <!-- Connections: every socket open now, sortable by any column and filtered by text. -->
+  <Border Classes="panel">
+    <DockPanel>
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Margin="14,10">
+        <TextBlock Classes="micro" Text="OPEN CONNECTIONS" VerticalAlignment="Center" />
+        <TextBlock x:Name="ConnectionCountText" Grid.Column="1" Classes="mono muted"
+                   FontSize="{StaticResource Helm.FontSize.Small}" Text="{Binding Connections.CountText}"
+                   VerticalAlignment="Center" />
+        <Border Grid.Column="2" Classes="field" Height="26" Padding="8,0">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Classes="micro muted" Text="FILTER" LetterSpacing="1.32" VerticalAlignment="Center" />
+            <TextBox x:Name="ConnectionFilterBox" Classes="bare" Width="190" FontSize="{StaticResource Helm.FontSize.Small}"
+                     PlaceholderText="app, address, host or state" Text="{Binding Connections.FilterText}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Border DockPanel.Dock="Top" Classes="tablehead" IsVisible="{Binding ListsConnections}">
+        <Grid ColumnDefinitions="2*,60,52,96,1.6*,1.6*,2*,82,82" ColumnSpacing="10">
+          <Button x:Name="ConnectionAppHeader" Classes="flat header" Classes.sorted="{Binding Connections.AppColumn.IsSorted}"
+                  Command="{Binding Connections.AppColumn.SortCommand}" Content="{Binding Connections.AppColumn.Text}" />
+          <Button Grid.Column="1" Classes="flat header" HorizontalContentAlignment="Right"
+                  Classes.sorted="{Binding Connections.PidColumn.IsSorted}"
+                  Command="{Binding Connections.PidColumn.SortCommand}" Content="{Binding Connections.PidColumn.Text}" />
+          <Button Grid.Column="2" Classes="flat header" Classes.sorted="{Binding Connections.ProtocolColumn.IsSorted}"
+                  Command="{Binding Connections.ProtocolColumn.SortCommand}"
+                  Content="{Binding Connections.ProtocolColumn.Text}" />
+          <Button x:Name="ConnectionStateHeader" Grid.Column="3" Classes="flat header"
+                  Classes.sorted="{Binding Connections.StateColumn.IsSorted}"
+                  Command="{Binding Connections.StateColumn.SortCommand}" Content="{Binding Connections.StateColumn.Text}" />
+          <Button Grid.Column="4" Classes="flat header" Classes.sorted="{Binding Connections.LocalColumn.IsSorted}"
+                  Command="{Binding Connections.LocalColumn.SortCommand}" Content="{Binding Connections.LocalColumn.Text}" />
+          <Button Grid.Column="5" Classes="flat header" Classes.sorted="{Binding Connections.RemoteColumn.IsSorted}"
+                  Command="{Binding Connections.RemoteColumn.SortCommand}" Content="{Binding Connections.RemoteColumn.Text}" />
+          <Button Grid.Column="6" Classes="flat header" Classes.sorted="{Binding Connections.HostColumn.IsSorted}"
+                  Command="{Binding Connections.HostColumn.SortCommand}" Content="{Binding Connections.HostColumn.Text}" />
+          <Button Grid.Column="7" Classes="flat header" HorizontalContentAlignment="Right"
+                  Classes.sorted="{Binding Connections.ReceivedColumn.IsSorted}"
+                  Command="{Binding Connections.ReceivedColumn.SortCommand}"
+                  Content="{Binding Connections.ReceivedColumn.Text}" />
+          <Button Grid.Column="8" Classes="flat header" HorizontalContentAlignment="Right"
+                  Classes.sorted="{Binding Connections.SentColumn.IsSorted}"
+                  Command="{Binding Connections.SentColumn.SortCommand}" Content="{Binding Connections.SentColumn.Text}" />
+        </Grid>
+      </Border>
+
+      <Panel>
+        <TextBlock Classes="secondary" Margin="14,12" TextWrapping="Wrap" IsVisible="{Binding !ListsConnections}"
+                   Text="{x:Static pages:ActivityPageViewModel.ConnectionsUnavailableText}" />
+        <TextBlock Classes="muted" Margin="14,12" IsVisible="{Binding Connections.HasNoMatches}"
+                   Text="No connection matches the filter." />
+        <ListBox x:Name="ConnectionList" Classes="table" ItemsSource="{Binding Connections.Rows}"
+                 IsVisible="{Binding ListsConnections}">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="net:ConnectionRowViewModel">
+              <Grid ColumnDefinitions="2*,60,52,96,1.6*,1.6*,2*,82,82" ColumnSpacing="10" Classes.idle="{Binding IsQuiet}">
+                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding AppName}" />
+                <TextBlock Grid.Column="1" Classes="cell number" Text="{Binding PidText}" />
+                <TextBlock Grid.Column="2" Classes="cell secondary" Text="{Binding ProtocolText}" />
+                <TextBlock Grid.Column="3" Classes="cell secondary" Text="{Binding StateText}" />
+                <TextBlock Grid.Column="4" Classes="cell secondary" Text="{Binding LocalText}" />
+                <TextBlock Grid.Column="5" Classes="cell" Text="{Binding RemoteText}" />
+                <TextBlock Grid.Column="6" Classes="cell secondary" Text="{Binding HostText}"
+                           ToolTip.Tip="{Binding HostText}" />
+                <TextBlock Grid.Column="7" Classes="cell number" Text="{Binding ReceivedText}" />
+                <TextBlock Grid.Column="8" Classes="cell number" Text="{Binding SentText}" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Panel>
+    </DockPanel>
+  </Border>
+</UserControl>

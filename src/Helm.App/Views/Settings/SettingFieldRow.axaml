@@ -1,0 +1,118 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:settings="using:Helm.App.ViewModels.Settings"
+             x:Class="Helm.App.Views.Settings.SettingFieldRow"
+             x:DataType="settings:SettingField">
+  <!--
+    One setting: label (with an accent mark while edited, and a RESTART chip when it only takes effect after a
+    restart) on the left; the editor, its explanation, its cost and its error on the right.
+  -->
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="settings:ToggleField">
+      <ToggleSwitch IsChecked="{Binding IsOn}" HorizontalAlignment="Left" AutomationProperties.Name="{Binding Label}" />
+    </DataTemplate>
+
+    <DataTemplate DataType="settings:ChoiceField">
+      <ItemsControl ItemsSource="{Binding Options}" HorizontalAlignment="Left">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Orientation="Horizontal" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="settings:ChoiceOption">
+            <Button Classes="flat segment" Classes.first="{Binding IsFirst}" Classes.last="{Binding !IsFirst}"
+                    Classes.active="{Binding IsSelected}" Content="{Binding Label}" Command="{Binding SelectCommand}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </DataTemplate>
+
+    <DataTemplate DataType="settings:NumberField">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Border Classes="field" Width="120" Height="28" Padding="8,0">
+          <TextBox Classes="bare mono" Text="{Binding Text}" HorizontalContentAlignment="Right"
+                   FontFamily="{StaticResource Helm.Font.Mono}" />
+        </Border>
+        <TextBlock Classes="muted" Text="{Binding Unit}" VerticalAlignment="Center" />
+        <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}" Text="{Binding Hint}"
+                   IsVisible="{Binding HasHint}" VerticalAlignment="Center" Margin="8,0,0,0" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="settings:TextField">
+      <Border Classes="field" Height="28" Padding="8,0" Width="440" HorizontalAlignment="Left">
+        <TextBox Classes="bare" Text="{Binding Text}" PlaceholderText="{Binding Placeholder}"
+                 FontFamily="{StaticResource Helm.Font.Mono}" />
+      </Border>
+    </DataTemplate>
+
+    <DataTemplate DataType="settings:ColorField">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Border Width="28" Height="28" CornerRadius="{StaticResource Helm.Radius}" BorderThickness="1"
+                BorderBrush="{StaticResource Helm.Brush.Line}" Background="{Binding Swatch}" />
+        <Border Classes="field" Width="120" Height="28" Padding="8,0">
+          <TextBox Classes="bare" Text="{Binding Text}" FontFamily="{StaticResource Helm.Font.Mono}" />
+        </Border>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="settings:OrderedListField">
+      <Border BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="1" CornerRadius="{StaticResource Helm.Radius}"
+              Width="320" HorizontalAlignment="Left">
+        <ItemsControl ItemsSource="{Binding Items}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="settings:OrderedItemViewModel">
+              <StackPanel>
+              <!-- Grouped lists: "SHOWN" over the included columns, the section over hidden ones. -->
+              <Border Padding="10,8,4,4" IsVisible="{Binding HasHeader}" BorderBrush="{StaticResource Helm.Brush.Line.Faint}"
+                      BorderThickness="0,0,0,1" Background="{StaticResource Helm.Brush.Bg.Raised}">
+                <TextBlock Classes="micro muted" Text="{Binding Header}" />
+              </Border>
+              <Border Height="30" Padding="10,0,4,0" BorderBrush="{StaticResource Helm.Brush.Line.Faint}"
+                      BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="4">
+                  <CheckBox IsChecked="{Binding IsIncluded}" MinWidth="0" MinHeight="0" Padding="0"
+                            AutomationProperties.Name="{Binding Label}"
+                            VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Classes="micro" Text="{Binding Label}" VerticalAlignment="Center"
+                             Margin="4,0,0,0" Classes.muted="{Binding !IsIncluded}" />
+                  <Button Grid.Column="2" Classes="flat link" Content="↑" Command="{Binding MoveUpCommand}"
+                          IsEnabled="{Binding CanMoveUp}" ToolTip.Tip="Move up" />
+                  <Button Grid.Column="3" Classes="flat link" Content="↓" Command="{Binding MoveDownCommand}"
+                          IsEnabled="{Binding CanMoveDown}" ToolTip.Tip="Move down" />
+                </Grid>
+              </Border>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <Border Padding="0,12" BorderBrush="{StaticResource Helm.Brush.Line.Faint}" BorderThickness="0,0,0,1">
+    <Grid ColumnDefinitions="240,*" ColumnSpacing="24">
+      <StackPanel Spacing="6" Margin="0,5,0,0">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Rectangle Classes="navdot" Classes.on="{Binding IsChanged}" ToolTip.Tip="Changed, not applied yet" />
+          <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+        </StackPanel>
+        <Border Classes="chip muted" IsVisible="{Binding ShowsRestartChip}" HorizontalAlignment="Left" Margin="13,0,0,0">
+          <TextBlock Text="AFTER RESTART" />
+        </Border>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Spacing="6">
+        <ContentControl x:Name="Editor" Content="{Binding}" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch" />
+        <TextBlock x:Name="ErrorText" Classes="crit" FontSize="{StaticResource Helm.FontSize.Small}"
+                   Text="{Binding Error}" IsVisible="{Binding HasError}" TextWrapping="Wrap" />
+        <TextBlock Classes="secondary" FontSize="{StaticResource Helm.FontSize.Small}" Text="{Binding Description}"
+                   IsVisible="{Binding HasDescription}" TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left" />
+        <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}" IsVisible="{Binding HasCost}">
+          <Run Text="cost " /><Run Text="{Binding Cost}" />
+        </TextBlock>
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

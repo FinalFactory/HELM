@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:alerts="using:Helm.App.ViewModels.Alerts"
+             x:Class="Helm.App.Views.Alerts.AlertItemRow"
+             x:DataType="alerts:AlertItemViewModel">
+  <!-- One alert: a warning dot while it fires (muted once it ended), the rule, the sensor and value, and when. -->
+  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+    <Ellipse Width="6" Height="6" Classes="state" Classes.warn="{Binding IsActiveWarning}"
+             Classes.crit="{Binding IsActiveCritical}" VerticalAlignment="Top" Margin="0,6,0,0" />
+    <StackPanel Grid.Column="1" Spacing="2">
+      <TextBlock Text="{Binding RuleName}" TextTrimming="CharacterEllipsis" />
+      <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}" TextTrimming="CharacterEllipsis">
+        <Run Text="{Binding SensorName}" /><Run Text=" · " /><Run Text="{Binding ValueText}"
+          Foreground="{StaticResource Helm.Brush.Text.Secondary}" />
+      </TextBlock>
+      <TextBlock Classes="muted" FontSize="{StaticResource Helm.FontSize.Micro}" Text="{Binding ConditionText}"
+                 IsVisible="{Binding HasCondition}" TextTrimming="CharacterEllipsis" />
+    </StackPanel>
+    <StackPanel Grid.Column="2" Spacing="2" HorizontalAlignment="Right">
+      <TextBlock Classes="mono secondary" FontSize="{StaticResource Helm.FontSize.Micro}" Text="{Binding StartedText}"
+                 HorizontalAlignment="Right" />
+      <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}" Text="{Binding StatusText}"
+                 HorizontalAlignment="Right" Classes.warn="{Binding IsActiveWarning}"
+                 Classes.crit="{Binding IsActiveCritical}" />
+    </StackPanel>
+  </Grid>
+</UserControl>

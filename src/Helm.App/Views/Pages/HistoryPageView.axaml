@@ -1,0 +1,322 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Helm.App.ViewModels.Pages"
+             xmlns:h="using:Helm.App.ViewModels.History"
+             xmlns:hv="using:Helm.App.Views.History"
+             xmlns:graphs="using:Helm.App.Graphs"
+             x:Class="Helm.App.Views.Pages.HistoryPageView"
+             x:DataType="pages:HistoryPageViewModel"
+             Focusable="True">
+  <!--
+    Spec sections 5 and 7: long-range graphs of any sensors on one time axis and cursor. Click pins a moment (A), a
+    second click compares (B); drag selects a range to zoom into with linear time; Esc goes back.
+  -->
+  <UserControl.KeyBindings>
+    <KeyBinding Gesture="Escape" Command="{Binding EscapeCommand}" />
+  </UserControl.KeyBindings>
+
+  <UserControl.Styles>
+    <!-- A middle segment and a stand-alone framed button, next to the theme's first / last segments. -->
+    <Style Selector="Button.segment.middle /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderThickness" Value="0,1,1,1" />
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="Button.segment.single /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource Helm.Radius}" />
+    </Style>
+    <Style Selector="Button.segment.accent /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{StaticResource Helm.Brush.Accent}" />
+      <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Accent}" />
+    </Style>
+    <Style Selector="Button.segment:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Muted}" />
+    </Style>
+    <Style Selector="Button.icon">
+      <Setter Property="Width" Value="20" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="FontSize" Value="{StaticResource Helm.FontSize.Title}" />
+    </Style>
+    <!-- Zoomed, the right edge is the end of the range, not "now": no accent marker there. -->
+    <Style Selector="graphs|TimeGraph.zoomed">
+      <Setter Property="AccentBrush" Value="{x:Null}" />
+    </Style>
+    <Style Selector="hv|HistoryOverlay">
+      <Setter Property="FontFamily" Value="{StaticResource Helm.Font.Mono}" />
+      <Setter Property="AccentBrush" Value="{StaticResource Helm.Brush.Accent}" />
+      <Setter Property="LabelForeground" Value="{StaticResource Helm.Brush.Bg.Base}" />
+    </Style>
+    <Style Selector="hv|HistoryTimeLabels">
+      <Setter Property="FontFamily" Value="{StaticResource Helm.Font.Mono}" />
+      <Setter Property="LabelBrush" Value="{StaticResource Helm.Brush.Text.Muted}" />
+      <Setter Property="AccentBrush" Value="{StaticResource Helm.Brush.Accent}" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.DataTemplates>
+    <!-- One pinned moment: time, the value of every graph, the busiest processes. -->
+    <DataTemplate DataType="h:MomentViewModel">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Margin="14,12,10,10">
+          <Border Background="{StaticResource Helm.Brush.Accent}" CornerRadius="{StaticResource Helm.Radius}"
+                  Padding="5,0" VerticalAlignment="Center">
+            <TextBlock Classes="value" FontSize="{StaticResource Helm.FontSize.Small}"
+                       Foreground="{StaticResource Helm.Brush.Bg.Base}" Text="{Binding Label}" />
+          </Border>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <TextBlock Classes="value" FontSize="{StaticResource Helm.FontSize.Title}" Text="{Binding TimeText}"
+                       VerticalAlignment="Center" />
+            <TextBlock Classes="muted" FontSize="{StaticResource Helm.FontSize.Small}" Text="{Binding AgeText}"
+                       VerticalAlignment="Center" />
+          </StackPanel>
+          <Button Grid.Column="2" Classes="flat icon" Content="×" Command="{Binding UnpinCommand}"
+                  ToolTip.Tip="Unpin this moment" />
+        </Grid>
+
+        <Border DockPanel.Dock="Top" BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="0,1,0,0"
+                Padding="14,10,14,8">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="micro" Text="VALUES" />
+            <ItemsControl ItemsSource="{Binding Values}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="h:MomentValueViewModel">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Height="20">
+                    <Ellipse Width="6" Height="6" Fill="{Binding Brush}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="secondary" FontSize="{StaticResource Helm.FontSize.Small}"
+                               Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}"
+                               Text="{Binding Text}" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Top" BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="0,1,0,0"
+                Padding="14,10,14,6">
+          <TextBlock Classes="micro" Text="{Binding ProcessTitle}" TextTrimming="CharacterEllipsis" />
+        </Border>
+        <Border DockPanel.Dock="Top" Height="24" Padding="14,0" BorderBrush="{StaticResource Helm.Brush.Line}"
+                BorderThickness="0,0,0,1" IsVisible="{Binding HasProcesses}">
+          <Grid ColumnDefinitions="*,64,72" ColumnSpacing="12">
+            <TextBlock Classes="micro muted" Text="NAME" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Classes="micro muted" Text="CPU" HorizontalAlignment="Right"
+                       VerticalAlignment="Center" />
+            <TextBlock Grid.Column="2" Classes="micro muted" Text="MEMORY" HorizontalAlignment="Right"
+                       VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+        <TextBlock DockPanel.Dock="Top" Classes="muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                   Margin="14,4,14,0" TextWrapping="Wrap" Text="{Binding ProcessMessage}"
+                   IsVisible="{Binding !HasProcesses}" />
+        <ItemsControl ItemsSource="{Binding Processes}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="h:MomentProcessViewModel">
+              <Border Height="31" Padding="14,0" BorderBrush="{StaticResource Helm.Brush.Line.Faint}"
+                      BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="*,64,72" ColumnSpacing="12">
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                    <TextBlock Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}"
+                               HorizontalAlignment="Right" Text="{Binding CpuText}" />
+                    <graphs:InlineBar Fraction="{Binding CpuFraction}" Fill="{StaticResource Helm.Brush.Metric.Cpu}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="3" VerticalAlignment="Center">
+                    <TextBlock Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}"
+                               HorizontalAlignment="Right" Text="{Binding MemoryText}" />
+                    <graphs:InlineBar Fraction="{Binding MemoryFraction}"
+                                      Fill="{StaticResource Helm.Brush.Metric.Memory}" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </DockPanel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="14">
+    <!-- Graphs on one shared time axis. -->
+    <Panel>
+      <Border Classes="panel" Padding="14,12,14,10">
+        <DockPanel>
+          <!-- Toolbar: the left part trims (never overlaps) when the graphs narrow for two moments. -->
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,0,0,12">
+            <DockPanel ClipToBounds="True" VerticalAlignment="Center">
+              <TextBlock DockPanel.Dock="Left" Classes="micro" Text="HISTORY" VerticalAlignment="Center"
+                         Margin="0,0,12,0" />
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
+                <Button x:Name="ZoomButton" Classes="flat segment single accent" IsVisible="{Binding HasSelection}"
+                        Command="{Binding ZoomToSelectionCommand}" Content="Zoom in"
+                        ToolTip.Tip="Zoom into the selected range with linear time" />
+                <Button x:Name="ZoomOutButton" Classes="flat segment single accent" IsVisible="{Binding IsZoomed}"
+                        Command="{Binding ZoomOutCommand}" Content="Back to live" ToolTip.Tip="Esc" />
+              </StackPanel>
+              <Panel VerticalAlignment="Center">
+                <TextBlock x:Name="RangeText" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                           Text="{Binding RangeText}" TextTrimming="CharacterEllipsis"
+                           IsVisible="{Binding !HasSelection}" />
+                <TextBlock x:Name="SelectionText" Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}"
+                           Foreground="{StaticResource Helm.Brush.Accent}" Text="{Binding SelectionText}"
+                           TextTrimming="CharacterEllipsis" IsVisible="{Binding HasSelection}" />
+              </Panel>
+            </DockPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" IsEnabled="{Binding IsLive}" ToolTip.Tip="Time span">
+                <Button x:Name="HourButton" Classes="flat segment first" Classes.active="{Binding IsHourSpan}"
+                        Command="{Binding SetSpanCommand}" CommandParameter="{x:Static pages:HistorySpan.Hour}"
+                        Content="1 h" />
+                <Button x:Name="DayButton" Classes="flat segment middle" Classes.active="{Binding IsDaySpan}"
+                        Command="{Binding SetSpanCommand}" CommandParameter="{x:Static pages:HistorySpan.Day}"
+                        Content="24 h" />
+                <Button x:Name="MaxButton" Classes="flat segment last" Classes.active="{Binding IsMaxSpan}"
+                        Command="{Binding SetSpanCommand}" CommandParameter="{x:Static pages:HistorySpan.Max}"
+                        Content="{Binding MaxLabel}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" IsEnabled="{Binding IsLive}" ToolTip.Tip="Time axis">
+                <Button x:Name="LogButton" Classes="flat segment first"
+                        Classes.active="{Binding IsLogarithmic}" Command="{Binding SetLogarithmicCommand}"
+                        Content="Log" />
+                <Button x:Name="LinearButton" Classes="flat segment last"
+                        Classes.active="{Binding !IsLogarithmic}" Command="{Binding SetLinearCommand}"
+                        Content="Linear" />
+              </StackPanel>
+              <Button x:Name="SensorsButton" Classes="flat segment single" Classes.active="{Binding IsPickerOpen}"
+                      Command="{Binding TogglePickerCommand}" Content="+ Sensors" />
+            </StackPanel>
+          </Grid>
+
+          <!--
+            The one time axis for all graphs. Graphs hide their value labels, whose column width depends on the
+            labels, so every plot (and its overlay) has exactly this width and the axis lines up with all of them.
+          -->
+          <hv:HistoryTimeLabels x:Name="TimeLabels" DockPanel.Dock="Bottom" Margin="0,2,0,0"
+                                Timeline="{Binding Timeline}" />
+
+          <Panel>
+            <ItemsControl x:Name="GraphList" ItemsSource="{Binding Graphs}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Columns="1" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="h:HistoryGraphViewModel">
+                  <DockPanel Margin="0,0,0,12">
+                    <DockPanel DockPanel.Dock="Top" Height="20" Margin="0,0,0,4">
+                      <Button DockPanel.Dock="Right" Classes="flat icon" Content="×" Margin="8,0,0,0"
+                              Command="{Binding RemoveCommand}" ToolTip.Tip="Remove this graph" />
+                      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="14"
+                                  VerticalAlignment="Center">
+                        <TextBlock Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}"
+                                   IsVisible="{Binding !HasPins}" Text="{Binding ValueText}" />
+                        <TextBlock Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}"
+                                   IsVisible="{Binding HasPins}"><Run Text="A " Foreground="{StaticResource Helm.Brush.Accent}"
+                            /><Run Text="{Binding PinAText}" /></TextBlock>
+                        <TextBlock Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}"
+                                   IsVisible="{Binding PinBText, Converter={x:Static ObjectConverters.IsNotNull}}"><Run
+                            Text="B " Foreground="{StaticResource Helm.Brush.Accent}" /><Run Text="{Binding PinBText}" /></TextBlock>
+                      </StackPanel>
+                      <Ellipse Width="6" Height="6" Fill="{Binding Brush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                      <TextBlock Classes="micro" Text="{Binding Title}" TextTrimming="CharacterEllipsis"
+                                 VerticalAlignment="Center" />
+                    </DockPanel>
+                    <Panel>
+                      <graphs:TimeGraph Classes.zoomed="{Binding Timeline.IsZoomed}"
+                                        History="{Binding Timeline.History}" Sensor="{Binding Sensor}"
+                                        Now="{Binding Timeline.Now}" Axis="{Binding Timeline.Axis}"
+                                        CursorModel="{Binding Timeline.Cursor}" MetricColor="{Binding Color}"
+                                        Minimum="0" Maximum="{Binding Maximum}" GridDivisions="2"
+                                        ShowValueLabels="False"
+                                        ShowTickLabels="False" ValueFormat="{Binding ValueFormat}"
+                                        AxisFormat="{Binding AxisFormat}" Markers="{Binding Timeline.Markers}" />
+                      <hv:HistoryOverlay Timeline="{Binding Timeline}" />
+                    </Panel>
+                  </DockPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock x:Name="NoGraphsText" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       IsVisible="{Binding HasNoGraphs}" Text="{Binding NoGraphsText}" />
+          </Panel>
+        </DockPanel>
+      </Border>
+      <!-- Corner ticks, as on the Overview's main panel. -->
+      <Path Data="M0.5,9 L0.5,0.5 L9,0.5" Stroke="{StaticResource Helm.Brush.Accent}" StrokeThickness="1"
+            HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False" />
+      <Path Data="M0,8.5 L8.5,8.5 L8.5,0" Stroke="{StaticResource Helm.Brush.Accent}" StrokeThickness="1"
+            HorizontalAlignment="Right" VerticalAlignment="Bottom" IsHitTestVisible="False" />
+    </Panel>
+
+    <!-- Side panel: pinned moments (one, or two side by side), or the sensor picker. -->
+    <Border Grid.Column="1" Classes="panel">
+      <Panel>
+        <DockPanel x:Name="PickerPanel" Width="340" IsVisible="{Binding IsPickerOpen}">
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="14,10">
+            <TextBlock Classes="micro" Text="SENSORS" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="flat segment single" Command="{Binding TogglePickerCommand}"
+                    Content="Done" />
+          </Grid>
+          <Border DockPanel.Dock="Top" Classes="field" Height="26" Padding="8,0" Margin="14,0,14,8">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Left" Classes="micro muted" Text="FILTER" LetterSpacing="1.32"
+                         VerticalAlignment="Center" Margin="0,0,8,0" />
+              <TextBox x:Name="PickerFilter" Classes="bare" FontSize="{StaticResource Helm.FontSize.Small}"
+                       PlaceholderText="name or id" Text="{Binding Picker.FilterText}" />
+            </DockPanel>
+          </Border>
+          <DockPanel DockPanel.Dock="Top" Margin="14,0,14,8">
+            <TextBlock DockPanel.Dock="Right" Classes="muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                       IsVisible="{Binding !CanAddGraph}" Text="8 graphs at most" />
+            <TextBlock x:Name="PickerCount" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                       Text="{Binding Picker.CountText}" />
+          </DockPanel>
+          <ListBox x:Name="PickerList" Classes="table" ItemsSource="{Binding Picker.Items}"
+                   BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="0,1,0,0">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="h:SensorOptionViewModel">
+                <Button Classes="flat" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch" Command="{Binding ToggleCommand}">
+                  <Grid ColumnDefinitions="14,Auto,*,Auto" ColumnSpacing="8">
+                    <TextBlock Classes="mono" Foreground="{StaticResource Helm.Brush.Accent}" Text="✓"
+                               IsVisible="{Binding IsShown}" VerticalAlignment="Center" />
+                    <Ellipse Grid.Column="1" Width="6" Height="6" Fill="{Binding Brush}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding Title}" TextTrimming="CharacterEllipsis"
+                               FontSize="{StaticResource Helm.FontSize.Small}" VerticalAlignment="Center"
+                               Foreground="{StaticResource Helm.Brush.Text.Primary}" />
+                    <TextBlock Grid.Column="3" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                               Text="{Binding Detail}" VerticalAlignment="Center" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+
+        <Panel IsVisible="{Binding IsMomentPanelVisible}">
+          <StackPanel x:Name="PinHint" Width="288" Margin="14,12" Spacing="8" IsVisible="{Binding HasNoPin}">
+            <TextBlock Classes="micro" Text="MOMENTS" />
+            <TextBlock Classes="secondary" TextWrapping="Wrap"
+                       Text="Click a graph to pin a moment: the value of every graph then, and the processes that were busiest." />
+            <TextBlock Classes="secondary" TextWrapping="Wrap" Text="Click a second moment to compare the two side by side." />
+            <TextBlock Classes="secondary" TextWrapping="Wrap"
+                       Text="Drag across a graph to select a range, then zoom into it with linear time. Esc goes back." />
+            <TextBlock Classes="secondary" TextWrapping="Wrap"
+                       Text="Amber markers are incidents (moments that felt slow); click a marker's head to open it." />
+          </StackPanel>
+          <Grid ColumnDefinitions="Auto,Auto" IsVisible="{Binding !HasNoPin}">
+            <ContentControl x:Name="MomentA" Width="288" Content="{Binding PinA}" />
+            <Border Grid.Column="1" BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="1,0,0,0"
+                    IsVisible="{Binding IsComparing}">
+              <ContentControl x:Name="MomentB" Width="288" Content="{Binding PinB}" />
+            </Border>
+          </Grid>
+        </Panel>
+      </Panel>
+    </Border>
+  </Grid>
+</UserControl>

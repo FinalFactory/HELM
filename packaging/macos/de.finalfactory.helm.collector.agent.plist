@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Run mode "with session": a LaunchAgent starts the collector at login for this user.
+  Install: packaging/macos/install.sh session   (copies to ~/Library/LaunchAgents/de.finalfactory.helm.collector.plist)
+  Socket: ~/Library/Application Support/HELM/collector.sock (0600, directory 0700). Log: same directory.
+  HELM_COLLECTOR_PATH is replaced by install.sh.
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>de.finalfactory.helm.collector</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>HELM_COLLECTOR_PATH</string>
+        <string>--run-mode</string>
+        <string>with-session</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <!-- Restart after a crash, not after an orderly exit (for example "already running"). -->
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+    <key>ProcessType</key>
+    <string>Background</string>
+    <key>LowPriorityIO</key>
+    <true/>
+    <key>ExitTimeOut</key>
+    <integer>15</integer>
+</dict>
+</plist>

@@ -1,0 +1,101 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:settings="using:Helm.App.ViewModels.Settings"
+             xmlns:sv="using:Helm.App.Views.Settings"
+             x:Class="Helm.App.Views.Settings.CollectionSectionView"
+             x:DataType="settings:CollectionSectionViewModel">
+  <!-- Run mode, the background collector service/autostart management card, then sampling/history/network/budget groups. -->
+  <StackPanel Spacing="28">
+    <!-- Run mode -->
+    <StackPanel Spacing="14">
+      <StackPanel>
+        <Border Padding="0,0,0,8" BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="0,0,0,1">
+          <TextBlock Classes="micro muted" Text="{Binding RunModeGroup.Title}" />
+        </Border>
+        <ItemsControl ItemsSource="{Binding RunModeGroup.Fields}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="settings:SettingField">
+              <sv:SettingFieldRow />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <!-- Collector service / autostart management card -->
+      <Border x:Name="CollectorServiceCard" Padding="16,14" Background="{StaticResource Helm.Brush.Bg.Base}"
+              BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="1"
+              CornerRadius="{StaticResource Helm.Radius}">
+        <StackPanel Spacing="10" DataContext="{Binding Service}">
+          <DockPanel>
+            <Button x:Name="ServiceRefreshButton" DockPanel.Dock="Right" Classes="flat link" Content="Refresh"
+                    Command="{Binding RefreshStatusCommand}" IsEnabled="{Binding CanAct}" VerticalAlignment="Center" />
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <TextBlock x:Name="ServiceHeadingText" Classes="micro" Text="{Binding Heading}" VerticalAlignment="Center" />
+              <Border x:Name="ServiceStatusBadge" Classes="chip" Classes.accent="{Binding IsBadgeAccent}"
+                      Classes.warn="{Binding IsBadgeWarn}">
+                <TextBlock Text="{Binding StatusBadge}" />
+              </Border>
+            </StackPanel>
+          </DockPanel>
+
+          <TextBlock x:Name="ServiceDetailText" Classes="secondary" FontSize="{StaticResource Helm.FontSize.Small}"
+                     Text="{Binding Detail}" TextWrapping="Wrap" />
+
+          <TextBlock x:Name="ServicePathText" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                     Text="{Binding InstalledPath}" IsVisible="{Binding HasInstalledPath}" TextWrapping="Wrap" />
+
+          <CheckBox x:Name="ServiceAcceptChangesCheck" IsChecked="{Binding AcceptChanges}"
+                    IsVisible="{Binding ShowAcceptChangesOption}" IsEnabled="{Binding CanAct}"
+                    Content="Allow HELM UI to change settings and end processes (recommended on a single-user PC)" />
+
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2,0,0">
+            <Button x:Name="ServiceInstallButton" Classes="action primary" Content="{Binding InstallText}"
+                    IsVisible="{Binding ShowInstall}" IsEnabled="{Binding CanAct}" Command="{Binding InstallCommand}" />
+            <Button x:Name="ServiceUpdateButton" Classes="action primary" Content="{Binding UpdateText}"
+                    IsVisible="{Binding ShowUpdate}" IsEnabled="{Binding CanAct}" Command="{Binding UpdateCommand}" />
+            <Button x:Name="ServiceStartButton" Classes="action" Content="Start"
+                    IsVisible="{Binding ShowStart}" IsEnabled="{Binding CanAct}" Command="{Binding StartCommand}" />
+            <Button x:Name="ServiceConnectButton" Classes="action primary" Content="Connect"
+                    IsVisible="{Binding ShowConnect}" IsEnabled="{Binding CanAct}" Command="{Binding ConnectCommand}" />
+            <Button x:Name="ServiceStopButton" Classes="action" Content="Stop"
+                    IsVisible="{Binding ShowStop}" IsEnabled="{Binding CanAct}" Command="{Binding StopCommand}" />
+            <Button x:Name="ServiceUninstallButton" Classes="action" Content="Uninstall"
+                    IsVisible="{Binding ShowUninstall}" IsEnabled="{Binding CanAct}" Command="{Binding UninstallCommand}" />
+            <Button x:Name="ServiceRestartHelmButton" Classes="action primary" Content="Restart HELM"
+                    IsVisible="{Binding ShowRestartHelm}" IsEnabled="{Binding CanAct}" Command="{Binding RestartHelmCommand}" />
+          </StackPanel>
+
+          <TextBlock x:Name="ServiceActionMessage" FontSize="{StaticResource Helm.FontSize.Small}"
+                     Text="{Binding ActionMessage}" IsVisible="{Binding HasActionMessage}"
+                     Classes.crit="{Binding ActionFailed}" Classes.secondary="{Binding !ActionFailed}"
+                     TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <!-- Remaining Collection groups -->
+    <ItemsControl ItemsSource="{Binding OtherGroups}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Spacing="28" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate DataType="settings:SettingGroupViewModel">
+          <StackPanel>
+            <Border Padding="0,0,0,8" BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="0,0,0,1">
+              <TextBlock Classes="micro muted" Text="{Binding Title}" />
+            </Border>
+            <ItemsControl ItemsSource="{Binding Fields}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="settings:SettingField">
+                  <sv:SettingFieldRow />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

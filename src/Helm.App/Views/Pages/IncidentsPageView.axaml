@@ -1,0 +1,193 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Helm.App.ViewModels.Pages"
+             xmlns:incidents="using:Helm.App.ViewModels.Incidents"
+             xmlns:h="using:Helm.App.ViewModels.History"
+             xmlns:graphs="using:Helm.App.Graphs"
+             x:Class="Helm.App.Views.Pages.IncidentsPageView"
+             x:DataType="pages:IncidentsPageViewModel">
+  <!--
+    Spec section 12: recorded "it felt slow" moments, newest first, and the selected one as a sentence with its
+    evidence, the busiest applications then, and what HELM could not see.
+  -->
+  <UserControl.Styles>
+    <Style Selector="Button.incident">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="12,10,14,10" />
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="Button.incident /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="2,0,0,0" />
+    </Style>
+    <Style Selector="Button.incident:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Raised}" />
+    </Style>
+    <Style Selector="Button.incident.selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Raised}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Helm.Brush.Accent}" />
+    </Style>
+    <Style Selector="TextBlock.section">
+      <Setter Property="Margin" Value="0,18,0,8" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="420,*" ColumnSpacing="12" Margin="14">
+    <!-- The list -->
+    <Border Classes="panel">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="14,10">
+          <TextBlock Classes="micro" Text="{Binding Label}" VerticalAlignment="Center" />
+          <TextBlock x:Name="IncidentCountText" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                     Text="{Binding CountText}" VerticalAlignment="Center" />
+        </StackPanel>
+        <Panel>
+          <TextBlock x:Name="IncidentsEmptyText" Classes="secondary" Margin="14,4,14,12" TextWrapping="Wrap"
+                     IsVisible="{Binding IsEmpty}" Text="{Binding EmptyText}" />
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled" BorderBrush="{StaticResource Helm.Brush.Line}"
+                        IsVisible="{Binding HasIncidents}">
+            <ItemsControl x:Name="IncidentList" ItemsSource="{Binding Items}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="incidents:IncidentItemViewModel">
+                  <Border BorderBrush="{StaticResource Helm.Brush.Line.Faint}" BorderThickness="0,0,0,1">
+                    <Button Classes="flat incident" Classes.selected="{Binding IsSelected}"
+                            Command="{Binding SelectCommand}" AutomationProperties.Name="{Binding Summary}">
+                      <StackPanel Spacing="5">
+                        <DockPanel>
+                          <TextBlock DockPanel.Dock="Right" Classes="mono muted"
+                                     FontSize="{StaticResource Helm.FontSize.Micro}" Text="{Binding DurationText}"
+                                     VerticalAlignment="Center" />
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Border Classes="chip" Classes.warn="{Binding IsDetected}"
+                                    Classes.muted="{Binding !IsDetected}">
+                              <TextBlock Text="{Binding KindText}" />
+                            </Border>
+                            <TextBlock Classes="mono secondary" FontSize="{StaticResource Helm.FontSize.Small}"
+                                       Text="{Binding TimeText}" VerticalAlignment="Center" />
+                            <TextBlock Classes="muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                                       Text="{Binding AgoText}" VerticalAlignment="Center" />
+                          </StackPanel>
+                        </DockPanel>
+                        <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" MaxHeight="36"
+                                   TextTrimming="CharacterEllipsis" Foreground="{StaticResource Helm.Brush.Text.Primary}" />
+                      </StackPanel>
+                    </Button>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Panel>
+      </DockPanel>
+    </Border>
+
+    <!-- The selected incident -->
+    <Panel Grid.Column="1">
+      <Border Classes="panel">
+        <Panel>
+          <TextBlock x:Name="IncidentDetailHint" Classes="muted" Margin="18,16" IsVisible="{Binding !HasSelection}"
+                     TextWrapping="Wrap" Text="{Binding DetailHint}" />
+          <ScrollViewer x:Name="IncidentDetail" HorizontalScrollBarVisibility="Disabled"
+                        IsVisible="{Binding HasSelection}">
+            <ContentControl Content="{Binding Selected}" Margin="18,14,18,18">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="incidents:IncidentItemViewModel">
+                  <StackPanel>
+                    <DockPanel>
+                      <Button x:Name="ShowInHistoryButton" DockPanel.Dock="Right" Classes="action"
+                              Content="Show in History" VerticalAlignment="Center"
+                              Command="{Binding $parent[UserControl].((pages:IncidentsPageViewModel)DataContext).ShowInHistoryCommand}"
+                              ToolTip.Tip="The History page with this moment pinned: every graph's value then" />
+                      <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Border Classes="chip" Classes.warn="{Binding IsDetected}" Classes.muted="{Binding !IsDetected}">
+                          <TextBlock Text="{Binding KindText}" />
+                        </Border>
+                        <TextBlock x:Name="IncidentMetaText" Classes="mono secondary"
+                                   FontSize="{StaticResource Helm.FontSize.Small}" Text="{Binding MetaText}"
+                                   VerticalAlignment="Center" />
+                      </StackPanel>
+                    </DockPanel>
+
+                    <TextBlock x:Name="IncidentSummaryText" Margin="0,16,0,0" Text="{Binding Summary}" TextWrapping="Wrap"
+                               FontSize="18" FontWeight="Medium" LineHeight="25" />
+
+                    <TextBlock Classes="micro section" Text="EVIDENCE" />
+                    <TextBlock Classes="muted" IsVisible="{Binding !HasEvidence}" TextWrapping="Wrap"
+                               Text="Nothing stood out: every sensor stayed close to its normal value." />
+                    <ItemsControl x:Name="EvidenceList" ItemsSource="{Binding Evidence}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                          <Grid ColumnDefinitions="14,*" Margin="0,0,0,6">
+                            <Rectangle Width="4" Height="4" Fill="{StaticResource Helm.Brush.State.Warn}"
+                                       VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,7,0,0" />
+                            <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap"
+                                       Foreground="{StaticResource Helm.Brush.Text.Primary}" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Classes="micro section" Text="BUSIEST APPLICATIONS THEN" />
+                    <TextBlock Classes="muted" IsVisible="{Binding !HasProcesses}" TextWrapping="Wrap"
+                               Text="No applications were recorded close to this moment." />
+                    <Border Height="24" BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="0,0,0,1"
+                            IsVisible="{Binding HasProcesses}" MaxWidth="560" HorizontalAlignment="Left">
+                      <Grid ColumnDefinitions="*,96,96" ColumnSpacing="16" Width="560">
+                        <TextBlock Classes="micro muted" Text="NAME" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Classes="micro muted" Text="CPU" HorizontalAlignment="Right"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Classes="micro muted" Text="MEMORY" HorizontalAlignment="Right"
+                                   VerticalAlignment="Center" />
+                      </Grid>
+                    </Border>
+                    <ItemsControl x:Name="IncidentProcesses" ItemsSource="{Binding Processes}" HorizontalAlignment="Left">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="h:MomentProcessViewModel">
+                          <Border Height="31" BorderBrush="{StaticResource Helm.Brush.Line.Faint}" BorderThickness="0,0,0,1">
+                            <Grid ColumnDefinitions="*,96,96" ColumnSpacing="16" Width="560">
+                              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                              <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                                <TextBlock Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}"
+                                           HorizontalAlignment="Right" Text="{Binding CpuText}" />
+                                <graphs:InlineBar Fraction="{Binding CpuFraction}" Fill="{StaticResource Helm.Brush.Metric.Cpu}" />
+                              </StackPanel>
+                              <StackPanel Grid.Column="2" Spacing="3" VerticalAlignment="Center">
+                                <TextBlock Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}"
+                                           HorizontalAlignment="Right" Text="{Binding MemoryText}" />
+                                <graphs:InlineBar Fraction="{Binding MemoryFraction}"
+                                                  Fill="{StaticResource Helm.Brush.Metric.Memory}" />
+                              </StackPanel>
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Classes="micro section" Text="WHAT HELM COULD NOT SEE" IsVisible="{Binding HasLimitations}" />
+                    <ItemsControl x:Name="LimitationList" ItemsSource="{Binding Limitations}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                          <Grid ColumnDefinitions="14,*" Margin="0,0,0,6">
+                            <Rectangle Width="4" Height="4" Fill="{StaticResource Helm.Brush.Text.Muted}"
+                                       VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,7,0,0" />
+                            <TextBlock Grid.Column="1" Classes="secondary" Text="{Binding}" TextWrapping="Wrap" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+          </ScrollViewer>
+        </Panel>
+      </Border>
+      <!-- Corner ticks, as on the Overview's main panel. -->
+      <Path Data="M0.5,9 L0.5,0.5 L9,0.5" Stroke="{StaticResource Helm.Brush.Accent}" StrokeThickness="1"
+            HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False" />
+      <Path Data="M0,8.5 L8.5,8.5 L8.5,0" Stroke="{StaticResource Helm.Brush.Accent}" StrokeThickness="1"
+            HorizontalAlignment="Right" VerticalAlignment="Bottom" IsHitTestVisible="False" />
+    </Panel>
+  </Grid>
+</UserControl>

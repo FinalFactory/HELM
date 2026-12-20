@@ -1,0 +1,167 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Helm.App.ViewModels.Pages"
+             xmlns:procvm="using:Helm.App.ViewModels.Processes"
+             xmlns:graphs="using:Helm.App.Graphs"
+             x:Class="Helm.App.Views.Pages.StoragePageView"
+             x:DataType="pages:StoragePageViewModel">
+  <!--
+    Storage: total read and write on the shared time axis and cursor, platform extras (Linux PSI I/O pressure) beside
+    them, and one row per disk with rates, active time, temperature and an I/O sparkline.
+  -->
+  <UserControl.Styles>
+    <Style Selector="ListBox.devices ListBoxItem">
+      <Setter Property="Height" Value="52" />
+    </Style>
+    <Style Selector="TextBlock.colhead">
+      <Setter Property="FontSize" Value="{StaticResource Helm.FontSize.Micro}" />
+      <Setter Property="LetterSpacing" Value="1.54" />
+      <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Muted}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.hot">
+      <Setter Property="Foreground" Value="{StaticResource Helm.Brush.State.Warn}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid Margin="14" RowDefinitions="Auto,Auto,*" RowSpacing="12">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <TextBlock Classes="micro muted" Text="TIME AXIS" VerticalAlignment="Center" />
+        <StackPanel Orientation="Horizontal">
+          <Button x:Name="LogButton" Classes="flat segment first" Classes.active="{Binding IsLogarithmic}"
+                  Command="{Binding SetLogarithmicCommand}" Content="Log" />
+          <Button x:Name="LinearButton" Classes="flat segment last" Classes.active="{Binding !IsLogarithmic}"
+                  Command="{Binding SetLinearCommand}" Content="Linear" />
+        </StackPanel>
+      </StackPanel>
+      <TextBlock Classes="micro" Text="{Binding Label}" VerticalAlignment="Center" />
+    </DockPanel>
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,*,Auto">
+      <Border Classes="panel" Padding="14,12,14,10">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <TextBlock x:Name="ReadValueText" DockPanel.Dock="Right" Classes="value"
+                       FontSize="{StaticResource Helm.FontSize.Value}"><Run Text="{Binding ReadValue}" /><Run
+                Text=" " FontSize="{StaticResource Helm.FontSize.Small}" /><Run Text="{Binding ReadUnit}"
+                FontSize="{StaticResource Helm.FontSize.Small}" FontWeight="Normal"
+                Foreground="{StaticResource Helm.Brush.Text.Muted}" /></TextBlock>
+            <TextBlock Classes="micro" Text="DISK · READ" VerticalAlignment="Center" />
+          </DockPanel>
+          <graphs:TimeGraph x:Name="ReadGraph" Height="170" History="{Binding History}" Sensor="{Binding ReadSensor}"
+                            Now="{Binding Now}" Axis="{Binding Axis}" CursorModel="{Binding Cursor}"
+                            MetricColor="{Binding DiskColor}" Minimum="0" GridDivisions="2" ShowBand="False"
+                            ValueFormat="{Binding FormatRate}" />
+        </DockPanel>
+      </Border>
+      <Border Grid.Column="1" Classes="panel" Margin="12,0,0,0" Padding="14,12,14,10">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <TextBlock x:Name="WriteValueText" DockPanel.Dock="Right" Classes="value"
+                       FontSize="{StaticResource Helm.FontSize.Value}"><Run Text="{Binding WriteValue}" /><Run
+                Text=" " FontSize="{StaticResource Helm.FontSize.Small}" /><Run Text="{Binding WriteUnit}"
+                FontSize="{StaticResource Helm.FontSize.Small}" FontWeight="Normal"
+                Foreground="{StaticResource Helm.Brush.Text.Muted}" /></TextBlock>
+            <TextBlock Classes="micro" Text="DISK · WRITE" VerticalAlignment="Center" />
+          </DockPanel>
+          <graphs:TimeGraph x:Name="WriteGraph" Height="170" History="{Binding History}"
+                            Sensor="{Binding WriteSensor}" Now="{Binding Now}" Axis="{Binding Axis}"
+                            CursorModel="{Binding Cursor}" MetricColor="{Binding DiskColor}" Minimum="0"
+                            GridDivisions="2" ShowBand="False" ValueFormat="{Binding FormatRate}" />
+        </DockPanel>
+      </Border>
+
+      <!-- Platform-specific sensors on the storage component (Linux PSI I/O pressure), shown generically. -->
+      <Border x:Name="ExtrasPanel" Grid.Column="2" Classes="panel" Width="240" Margin="12,0,0,0" Padding="14,12"
+              IsVisible="{Binding HasExtras}">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Classes="micro" Text="{Binding ExtrasTitle}" Margin="0,0,0,8" />
+          <ItemsControl x:Name="ExtraTiles" ItemsSource="{Binding Extras}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="12" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="procvm:SensorTileViewModel">
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="micro muted" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <TextBlock Classes="value" FontSize="{StaticResource Helm.FontSize.Title}" VerticalAlignment="Bottom"><Run
+                        Text="{Binding Value}" /><Run Text=" " FontSize="{StaticResource Helm.FontSize.Small}" /><Run
+                        Text="{Binding Unit}" FontSize="{StaticResource Helm.FontSize.Small}" FontWeight="Normal"
+                        Foreground="{StaticResource Helm.Brush.Text.Muted}" /></TextBlock>
+                    <graphs:Sparkline Grid.Column="1" Width="96" Height="28" VerticalAlignment="Bottom"
+                                      History="{Binding History}" Sensor="{Binding Sensor}" Now="{Binding Now}"
+                                      StrokeColor="{Binding Color}" Minimum="0" Maximum="{Binding SparkMaximum}" />
+                  </Grid>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <Border Grid.Row="2" Classes="panel">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="14,10">
+          <TextBlock Classes="micro" Text="DISKS" VerticalAlignment="Center" />
+          <TextBlock x:Name="DiskCountText" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                     Text="{Binding DiskCountText}" VerticalAlignment="Center" />
+        </StackPanel>
+        <Border DockPanel.Dock="Top" Height="28" Padding="14,0" BorderBrush="{StaticResource Helm.Brush.Line}"
+                BorderThickness="0,1" IsVisible="{Binding !IsEmpty}">
+          <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12">
+            <TextBlock Classes="colhead" Text="NAME" />
+            <TextBlock Grid.Column="1" Classes="colhead" Width="88" Text="CAPACITY" TextAlignment="Right" />
+            <TextBlock Grid.Column="2" Classes="colhead" Width="100" Text="READ" TextAlignment="Right" />
+            <TextBlock Grid.Column="3" Classes="colhead" Width="100" Text="WRITE" TextAlignment="Right" />
+            <TextBlock Grid.Column="4" Classes="colhead" Width="96" Text="ACTIVE" TextAlignment="Right" />
+            <TextBlock Grid.Column="5" Classes="colhead" Width="72" Text="TEMP" TextAlignment="Right"
+                       IsVisible="{Binding HasTemperatures}" />
+            <TextBlock Grid.Column="6" Classes="colhead" Width="72" Margin="8,0,0,0" Text="I/O" />
+          </Grid>
+        </Border>
+        <Panel>
+          <TextBlock x:Name="EmptyText" IsVisible="{Binding IsEmpty}" Text="{Binding EmptyText}" Classes="muted"
+                     Margin="14,12" TextWrapping="Wrap" />
+          <ListBox x:Name="DiskList" Classes="table devices" ItemsSource="{Binding Disks}">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="pages:DiskViewModel">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12">
+                  <StackPanel VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                               Text="{Binding DetailText}" TextTrimming="CharacterEllipsis"
+                               IsVisible="{Binding DetailText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" Width="88" Classes="mono secondary"
+                             FontSize="{StaticResource Helm.FontSize.Small}" Text="{Binding CapacityText}"
+                             TextAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Width="100" Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}"
+                             Text="{Binding ReadText}" TextAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="3" Width="100" Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}"
+                             Text="{Binding WriteText}" TextAlignment="Right" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="4" Width="96" Spacing="3" VerticalAlignment="Center">
+                    <TextBlock Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}" Text="{Binding ActiveText}"
+                               TextAlignment="Right" />
+                    <graphs:InlineBar Fraction="{Binding ActiveFraction}" Fill="{StaticResource Helm.Brush.Metric.Disk}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="5" Width="72" Classes="mono" Classes.hot="{Binding IsHot}"
+                             FontSize="{StaticResource Helm.FontSize.Small}" Text="{Binding TemperatureText}"
+                             TextAlignment="Right" VerticalAlignment="Center"
+                             IsVisible="{Binding $parent[ListBox].((pages:StoragePageViewModel)DataContext).HasTemperatures}" />
+                  <graphs:Sparkline Grid.Column="6" Width="72" Height="28" Margin="8,0,0,0" History="{Binding History}"
+                                    Sensor="{Binding ReadSensor}" SecondarySensor="{Binding WriteSensor}"
+                                    Now="{Binding Now}" StrokeColor="{Binding Color}" Minimum="0" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Panel>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

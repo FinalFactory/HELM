@@ -1,0 +1,27 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Helm.App/Helm.App.csproj" />
+    <Project Path="src/Helm.Collector/Helm.Collector.csproj" />
+    <Project Path="src/Helm.Core/Helm.Core.csproj" />
+    <Project Path="src/Helm.Ipc/Helm.Ipc.csproj" />
+    <Project Path="src/Helm.Platform.Linux/Helm.Platform.Linux.csproj" />
+    <Project Path="src/Helm.Platform.MacOS/Helm.Platform.MacOS.csproj" />
+    <Project Path="src/Helm.Platform.Windows/Helm.Platform.Windows.csproj" />
+    <Project Path="src/Helm.Platform/Helm.Platform.csproj" />
+    <Project Path="src/Helm.Runtime/Helm.Runtime.csproj" />
+    <Project Path="src/Helm.Sensors.Nvml/Helm.Sensors.Nvml.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Helm.App.Tests/Helm.App.Tests.csproj" />
+    <Project Path="tests/Helm.Core.Tests/Helm.Core.Tests.csproj" />
+    <Project Path="tests/Helm.Ipc.Tests/Helm.Ipc.Tests.csproj" />
+    <Project Path="tests/Helm.Platform.Linux.Tests/Helm.Platform.Linux.Tests.csproj" />
+    <Project Path="tests/Helm.Platform.MacOS.Tests/Helm.Platform.MacOS.Tests.csproj" />
+    <Project Path="tests/Helm.Platform.Windows.Tests/Helm.Platform.Windows.Tests.csproj" />
+    <Project Path="tests/Helm.Runtime.Tests/Helm.Runtime.Tests.csproj" />
+    <Project Path="tests/Helm.Sensors.Nvml.Tests/Helm.Sensors.Nvml.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Helm.SensorDump/Helm.SensorDump.csproj" />
+  </Folder>
+</Solution>

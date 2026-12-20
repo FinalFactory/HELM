@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:settings="using:Helm.App.ViewModels.Settings"
+             xmlns:sv="using:Helm.App.Views.Settings"
+             x:Class="Helm.App.Views.Settings.FormSectionView"
+             x:DataType="settings:FormSectionViewModel">
+  <!-- Groups of setting rows over the shared draft (Collection, History, Display, Diagnosis). -->
+  <StackPanel Spacing="24">
+    <TextBlock Classes="secondary" Text="{Binding Note}" IsVisible="{Binding HasNote}" TextWrapping="Wrap" />
+    <ItemsControl ItemsSource="{Binding Groups}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Spacing="28" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate DataType="settings:SettingGroupViewModel">
+          <StackPanel>
+            <Border Padding="0,0,0,8" BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="0,0,0,1">
+              <TextBlock Classes="micro muted" Text="{Binding Title}" />
+            </Border>
+            <ItemsControl ItemsSource="{Binding Fields}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="settings:SettingField">
+                  <sv:SettingFieldRow />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

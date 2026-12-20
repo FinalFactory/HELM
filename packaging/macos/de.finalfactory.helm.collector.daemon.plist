@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Run mode "always on": a LaunchDaemon runs the collector as root from boot.
+  Install: sudo packaging/macos/install.sh system   (copies to /Library/LaunchDaemons/de.finalfactory.helm.collector.plist)
+  Socket: /var/run/helm/collector.sock, mode 0660, group "helm" (directory 0750). Settings, history and log:
+  /Library/Application Support/HELM. Clients can read but not change anything unless "accept-changes" is added.
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>de.finalfactory.helm.collector</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/lib/helm/helm-collector</string>
+        <string>--run-mode</string>
+        <string>always-on</string>
+    </array>
+    <key>GroupName</key>
+    <string>helm</string>
+    <key>Umask</key>
+    <integer>23</integer>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+    <key>ProcessType</key>
+    <string>Background</string>
+    <key>LowPriorityIO</key>
+    <true/>
+    <key>ExitTimeOut</key>
+    <integer>15</integer>
+</dict>
+</plist>

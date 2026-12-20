@@ -1,0 +1,286 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Helm.App.ViewModels.Pages"
+             xmlns:vm="using:Helm.App.ViewModels"
+             xmlns:procvm="using:Helm.App.ViewModels.Processes"
+             xmlns:core="using:Helm.Core.Processes"
+             xmlns:net="using:Helm.Core.Network"
+             xmlns:views="using:Helm.App.Views"
+             xmlns:graphs="using:Helm.App.Graphs"
+             x:Class="Helm.App.Views.Pages.ProcessesPageView"
+             x:DataType="pages:ProcessesPageViewModel">
+  <!--
+    Spec section 7: the full process list (columns, sorting, filter, grouping, tree) with a details drawer on the
+    right for the selected process: every column's value in sections, the application's CPU and memory history, and
+    actions (end, priority, block in the firewall) behind a confirmation. The column chooser groups the ~40 columns
+    in five sections side by side.
+  -->
+  <UserControl.Styles>
+    <Style Selector="Button.segment.middle /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderThickness" Value="0,1,1,1" />
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <!-- Outline buttons, facts and action messages: Views/Settings/Controls.axaml. -->
+    <!-- The column chooser shows its five sections side by side (the default presenter is narrower). -->
+    <Style Selector="FlyoutPresenter.columns">
+      <Setter Property="MaxWidth" Value="1100" />
+      <Setter Property="MaxHeight" Value="720" />
+    </Style>
+    <!-- The drawer's fact labels are longer than the shared style's ("DEDICATED GPU MEMORY"). -->
+    <Style Selector="Border#DetailsDrawer TextBlock.fact">
+      <Setter Property="Width" Value="172" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="14">
+    <Border Classes="panel">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="10" Margin="14,10">
+          <TextBlock Classes="micro" Text="{Binding Label}" VerticalAlignment="Center" />
+          <TextBlock x:Name="PageCountText" Grid.Column="1" Classes="mono muted"
+                     FontSize="{StaticResource Helm.FontSize.Small}" Text="{Binding Table.ProcessCountText}"
+                     VerticalAlignment="Center" />
+
+          <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button x:Name="FlatButton" Classes="flat segment first" Classes.active="{Binding Table.IsFlat}"
+                    Command="{Binding Table.SetModeCommand}" CommandParameter="{x:Static vm:ProcessListMode.Flat}"
+                    Content="Flat" />
+            <Button x:Name="GroupedButton" Classes="flat segment middle" Classes.active="{Binding Table.IsGrouped}"
+                    Command="{Binding Table.SetModeCommand}" CommandParameter="{x:Static vm:ProcessListMode.Grouped}"
+                    Content="By app" />
+            <Button x:Name="TreeButton" Classes="flat segment last" Classes.active="{Binding Table.IsTree}"
+                    Command="{Binding Table.SetModeCommand}" CommandParameter="{x:Static vm:ProcessListMode.Tree}"
+                    Content="Tree" />
+          </StackPanel>
+
+          <Button x:Name="ColumnsButton" Grid.Column="4" Classes="flat outline" Content="Columns">
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="columns">
+                <StackPanel Spacing="10" Margin="6">
+                  <ItemsControl x:Name="ColumnChooser" ItemsSource="{Binding ColumnSections}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="18" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="procvm:ProcessColumnSectionViewModel">
+                        <StackPanel Spacing="2" MinWidth="150">
+                          <TextBlock Classes="micro" Text="{Binding Title}" Margin="0,0,0,4" />
+                          <ItemsControl ItemsSource="{Binding Options}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate DataType="procvm:ProcessColumnOption">
+                                <DockPanel ToolTip.Tip="{Binding ToolTip}">
+                                  <TextBlock DockPanel.Dock="Right" Classes="micro muted" Text="SLOW"
+                                             VerticalAlignment="Center" Margin="6,0,0,0"
+                                             IsVisible="{Binding IsExpensive}" />
+                                  <CheckBox Content="{Binding Title}" IsChecked="{Binding IsVisible}"
+                                            FontSize="{StaticResource Helm.FontSize.Body}" MinHeight="26" />
+                                </DockPanel>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <DockPanel>
+                    <Button x:Name="ResetColumnsButton" DockPanel.Dock="Right" Classes="flat outline" Padding="8,2"
+                            Content="Default columns" Command="{Binding ResetColumnsCommand}" />
+                    <TextBlock Classes="muted" FontSize="{StaticResource Helm.FontSize.Small}" VerticalAlignment="Center"
+                               Text="SLOW columns cost an extra system call per process; HELM reads them only while shown."
+                               TextWrapping="Wrap" MaxWidth="520" HorizontalAlignment="Left" />
+                  </DockPanel>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+
+          <Border Grid.Column="5" Classes="field" Height="26" Padding="8,0">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="micro muted" Text="FILTER" LetterSpacing="1.32" VerticalAlignment="Center" />
+              <TextBox x:Name="ProcessFilterBox" Classes="bare" Width="200" FontSize="{StaticResource Helm.FontSize.Small}"
+                       PlaceholderText="name, PID, path or user" Text="{Binding Table.FilterText}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <views:ProcessTable x:Name="ProcessList" ShowToolbar="False" DataContext="{Binding Table}" />
+      </DockPanel>
+    </Border>
+
+    <!-- Details drawer -->
+    <Border x:Name="DetailsDrawer" Grid.Column="1" Classes="panel" Width="360" IsVisible="{Binding IsDetailsOpen}">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="14,12,8,0">
+          <Button x:Name="CloseDetailsButton" DockPanel.Dock="Right" Classes="flat" Width="24" Height="24"
+                  VerticalAlignment="Top" HorizontalContentAlignment="Center" Command="{Binding CloseDetailsCommand}"
+                  ToolTip.Tip="Close details">
+            <Path Data="M0,0 L8,8 M8,0 L0,8" Stroke="{StaticResource Helm.Brush.Text.Secondary}" StrokeThickness="1.2" />
+          </Button>
+          <StackPanel Spacing="4">
+            <TextBlock Classes="micro" Text="DETAILS" />
+            <TextBlock x:Name="DetailsNameText" FontSize="{StaticResource Helm.FontSize.Value}" FontWeight="Medium"
+                       TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
+              <Run Text="{Binding Details.Name}" />
+              <Run Text="{Binding Details.GroupCountText}" FontFamily="{StaticResource Helm.Font.Mono}"
+                   FontSize="{StaticResource Helm.FontSize.Small}" Foreground="{StaticResource Helm.Brush.Text.Muted}" />
+            </TextBlock>
+          </StackPanel>
+        </DockPanel>
+
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="12" Margin="14,12,14,14">
+            <TextBlock x:Name="ExitedText" IsVisible="{Binding Details.HasExited}" Classes="secondary"
+                       Text="This process has ended. The values are its last sample." TextWrapping="Wrap" />
+
+            <!-- Actions: hidden when the platform offers none or the process has ended. -->
+            <WrapPanel x:Name="ActionsRow" Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+              <StackPanel x:Name="ActionsPanel" Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanAct}">
+                <Button x:Name="EndProcessButton" Classes="flat outline danger" Content="End process"
+                        Command="{Binding RequestEndCommand}" />
+                <Button x:Name="PriorityButton" Classes="flat outline" Content="Priority">
+                  <Button.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                      <MenuItem Header="High" Command="{Binding RequestPriorityCommand}"
+                                CommandParameter="{x:Static core:ProcessPriority.High}" />
+                      <MenuItem Header="Above normal" Command="{Binding RequestPriorityCommand}"
+                                CommandParameter="{x:Static core:ProcessPriority.AboveNormal}" />
+                      <MenuItem Header="Normal" Command="{Binding RequestPriorityCommand}"
+                                CommandParameter="{x:Static core:ProcessPriority.Normal}" />
+                      <MenuItem Header="Below normal" Command="{Binding RequestPriorityCommand}"
+                                CommandParameter="{x:Static core:ProcessPriority.BelowNormal}" />
+                      <MenuItem Header="Idle" Command="{Binding RequestPriorityCommand}"
+                                CommandParameter="{x:Static core:ProcessPriority.Idle}" />
+                    </MenuFlyout>
+                  </Button.Flyout>
+                </Button>
+              </StackPanel>
+              <!-- Firewall: hidden unless HELM can change the OS firewall here and the program is known. -->
+              <Button x:Name="BlockButton" Classes="flat outline" Content="Block in firewall"
+                      IsVisible="{Binding CanBlockInFirewall}" IsEnabled="{Binding !IsBlocking}"
+                      ToolTip.Tip="Adds a firewall rule for this program. You confirm first; Windows may ask for administrator rights.">
+                <Button.Flyout>
+                  <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                    <MenuItem x:Name="BlockOutboundItem" Header="Block outgoing connections"
+                              Command="{Binding RequestBlockCommand}"
+                              CommandParameter="{x:Static net:FirewallDirection.Outbound}" />
+                    <MenuItem x:Name="BlockInboundItem" Header="Block incoming connections"
+                              Command="{Binding RequestBlockCommand}"
+                              CommandParameter="{x:Static net:FirewallDirection.Inbound}" />
+                  </MenuFlyout>
+                </Button.Flyout>
+              </Button>
+            </WrapPanel>
+
+            <Border x:Name="ConfirmPanel" IsVisible="{Binding IsConfirming}" Background="{StaticResource Helm.Brush.Bg.Raised}"
+                    BorderBrush="{StaticResource Helm.Brush.State.Warn}" BorderThickness="1"
+                    CornerRadius="{StaticResource Helm.Radius}" Padding="12,10">
+              <StackPanel Spacing="10">
+                <TextBlock x:Name="ConfirmText" Text="{Binding ConfirmText}" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button x:Name="ConfirmButton" Classes="flat outline danger" Content="{Binding ConfirmButtonText}"
+                          Command="{Binding ConfirmActionCommand}" />
+                  <Button x:Name="CancelButton" Classes="flat outline" Content="Cancel"
+                          Command="{Binding CancelActionCommand}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <TextBlock x:Name="ActionMessageText" Classes="message" Classes.failed="{Binding ActionFailed}"
+                       IsVisible="{Binding HasActionMessage}" Text="{Binding ActionMessage}" TextWrapping="Wrap" />
+
+            <StackPanel Spacing="6">
+              <DockPanel>
+                <TextBlock Classes="fact" Text="PID" />
+                <TextBlock x:Name="DetailsPidText" Classes="factvalue" Text="{Binding Details.PidText}" />
+              </DockPanel>
+              <DockPanel>
+                <TextBlock Classes="fact" Text="PARENT" />
+                <TextBlock Classes="factvalue" Text="{Binding Details.ParentText}" />
+              </DockPanel>
+              <DockPanel>
+                <TextBlock Classes="fact" Text="USER" />
+                <TextBlock Classes="factvalue" Text="{Binding Details.UserText}" />
+              </DockPanel>
+              <DockPanel>
+                <TextBlock Classes="fact" Text="STARTED" />
+                <TextBlock Classes="factvalue" Text="{Binding Details.StartedText}" />
+              </DockPanel>
+              <DockPanel>
+                <TextBlock Classes="fact" Text="RUNNING" />
+                <TextBlock x:Name="DetailsRunningText" Classes="factvalue" Text="{Binding Details.RunningText}"
+                           ToolTip.Tip="Wall-clock time since the process started (CPU time is under Usage)." />
+              </DockPanel>
+            </StackPanel>
+
+            <!-- Every column's value, in the chooser's sections. -->
+            <ItemsControl x:Name="FactSections" ItemsSource="{Binding Details.Sections}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="procvm:ProcessFactSectionViewModel">
+                  <StackPanel Spacing="6" Margin="0,0,0,12">
+                    <TextBlock Classes="micro muted" Text="{Binding Title}" />
+                    <ItemsControl ItemsSource="{Binding Facts}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="procvm:ProcessFactViewModel">
+                          <DockPanel Margin="0,0,0,6" ToolTip.Tip="{Binding ToolTip}">
+                            <TextBlock Classes="fact" Text="{Binding Label}" />
+                            <TextBlock Classes="factvalue" Classes.warn="{Binding IsWarn}" Text="{Binding Text}" />
+                          </DockPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <StackPanel Spacing="4">
+              <TextBlock Classes="micro muted" Text="PATH" />
+              <SelectableTextBlock x:Name="DetailsPathText" FontFamily="{StaticResource Helm.Font.Mono}"
+                                   FontSize="{StaticResource Helm.FontSize.Small}" TextWrapping="Wrap"
+                                   Text="{Binding Details.PathText}" />
+            </StackPanel>
+
+            <StackPanel Spacing="4">
+              <DockPanel>
+                <Button x:Name="CopyCommandLineButton" DockPanel.Dock="Right" Classes="flat outline" Padding="8,2"
+                        Content="Copy" IsVisible="{Binding Details.HasCommandLine}" Click="OnCopyCommandLine" />
+                <TextBlock Classes="micro muted" Text="COMMAND LINE" VerticalAlignment="Center" />
+              </DockPanel>
+              <SelectableTextBlock x:Name="CommandLineText" FontFamily="{StaticResource Helm.Font.Mono}"
+                                   FontSize="{StaticResource Helm.FontSize.Small}" TextWrapping="Wrap"
+                                   Text="{Binding Details.CommandLineText}" />
+            </StackPanel>
+
+            <Border Height="1" Background="{StaticResource Helm.Brush.Line}" />
+
+            <TextBlock x:Name="NoHistoryText" IsVisible="{Binding !Details.HasHistory}" Classes="muted"
+                       FontSize="{StaticResource Helm.FontSize.Small}" Text="{Binding Details.NoHistoryText}"
+                       TextWrapping="Wrap" />
+            <StackPanel Spacing="12" IsVisible="{Binding Details.HasHistory}">
+              <StackPanel Spacing="6">
+                <TextBlock Classes="micro" Text="APPLICATION · CPU" />
+                <graphs:TimeGraph x:Name="DetailsCpuGraph" Height="96" History="{Binding Details.History}"
+                                  Sensor="{Binding Details.CpuSensor}" Now="{Binding Details.Now}"
+                                  CursorModel="{Binding Details.Cursor}" MetricColor="{StaticResource Helm.Color.Metric.Cpu}"
+                                  Minimum="0" GridDivisions="2" ShowBand="False" ShowValueLabels="False"
+                                  ValueFormat="{Binding Details.FormatPercent}"
+                                  AxisFormat="{Binding Details.FormatPercentAxis}" />
+              </StackPanel>
+              <StackPanel Spacing="6">
+                <TextBlock Classes="micro" Text="APPLICATION · MEMORY" />
+                <graphs:TimeGraph x:Name="DetailsMemoryGraph" Height="96" History="{Binding Details.History}"
+                                  Sensor="{Binding Details.MemorySensor}" Now="{Binding Details.Now}"
+                                  CursorModel="{Binding Details.Cursor}"
+                                  MetricColor="{StaticResource Helm.Color.Metric.Memory}" Minimum="0" GridDivisions="2"
+                                  ShowBand="False" ShowValueLabels="False" ValueFormat="{Binding Details.FormatMemory}" />
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

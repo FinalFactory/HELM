@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Helm.Ipc\Helm.Ipc.csproj" />
+    <ProjectReference Include="..\..\src\Helm.Collector\Helm.Collector.csproj" />
+  </ItemGroup>
+</Project>

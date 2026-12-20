@@ -1,0 +1,18 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Cells of the System tables (Services, Startup, Users): mono, one line, trimmed; numbers right-aligned. -->
+  <Style Selector="TextBlock.cell">
+    <Setter Property="FontFamily" Value="{StaticResource Helm.Font.Mono}" />
+    <Setter Property="FontSize" Value="{StaticResource Helm.FontSize.Small}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextWrapping" Value="NoWrap" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style Selector="TextBlock.number">
+    <Setter Property="HorizontalAlignment" Value="Right" />
+  </Style>
+  <!-- The table header strip spans the panel; its buttons fill their column. -->
+  <Style Selector="Border.tablehead Button.header">
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+  </Style>
+</Styles>

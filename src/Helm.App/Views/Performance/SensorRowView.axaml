@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:perf="using:Helm.App.ViewModels.Performance"
+             x:Class="Helm.App.Views.Performance.SensorRowView"
+             x:DataType="perf:SensorRowViewModel">
+  <!--
+    One sensor in a list (More sensors, Power): name with its component, provider, cost or the on-demand switch, and
+    the live value right-aligned in mono digits. The column widths match the header strips that host it.
+  -->
+  <Border Classes="row">
+    <Grid ColumnDefinitions="*,140,96,110" ColumnSpacing="12">
+      <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                 ToolTip.Tip="{Binding Id}">
+        <Run Text="{Binding Name}" />
+        <Run Text="{Binding ComponentName}" FontSize="{StaticResource Helm.FontSize.Small}"
+             Foreground="{StaticResource Helm.Brush.Text.Muted}" />
+      </TextBlock>
+      <TextBlock Grid.Column="1" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                 Text="{Binding Provider}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      <Panel Grid.Column="2" VerticalAlignment="Center">
+        <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}" Text="{Binding CostText}"
+                   IsVisible="{Binding !CanRequest}" />
+        <ToggleButton x:Name="RequestToggle" Classes="chip" IsChecked="{Binding IsRequested}"
+                      IsVisible="{Binding CanRequest}" Content="on demand" HorizontalAlignment="Left" />
+      </Panel>
+      <TextBlock x:Name="ValueText" Grid.Column="3" Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}"
+                 Text="{Binding Value}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+    </Grid>
+  </Border>
+</UserControl>

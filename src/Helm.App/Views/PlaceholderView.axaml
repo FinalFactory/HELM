@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Helm.App.ViewModels"
+             x:Class="Helm.App.Views.PlaceholderView"
+             x:DataType="vm:PlaceholderPageViewModel">
+  <Border Classes="panel" Margin="14" Padding="14,12" VerticalAlignment="Top">
+    <StackPanel Spacing="8">
+      <TextBlock x:Name="TitleText" Classes="micro" Text="{Binding Label}" />
+      <TextBlock Classes="muted" Text="{Binding Message}" />
+    </StackPanel>
+  </Border>
+</UserControl>

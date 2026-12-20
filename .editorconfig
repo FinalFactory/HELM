@@ -1,0 +1,19 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{cs,csproj,props,targets,slnx,json,md,toml}]
+indent_style = space
+
+[*.cs]
+indent_size = 4
+
+# Counter structs (CpuTimes, DiskCounters, ...) expose fields on purpose: they are filled in place inside spans.
+dotnet_code_quality.CA1051.exclude_structs = true
+
+[*.{csproj,props,targets,slnx,json}]
+indent_size = 2

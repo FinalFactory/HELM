@@ -1,0 +1,20 @@
+# Run mode "with session": the collector runs while the user is logged in (systemd user instance).
+# Install: packaging/linux/install.sh session   (or copy to ~/.config/systemd/user/helm-collector.service)
+# Socket: $XDG_RUNTIME_DIR/helm/collector.sock (0600 in a 0700 directory). Log: ~/.local/state/helm/collector.log.
+[Unit]
+Description=HELM collector (with session)
+
+[Service]
+Type=simple
+ExecStart=%h/.local/lib/helm/helm-collector --run-mode with-session
+# SIGTERM: the collector flushes its history and removes its socket.
+KillSignal=SIGTERM
+TimeoutStopSec=15
+Restart=on-failure
+RestartSec=5
+# A background helper: yield to interactive work.
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=default.target

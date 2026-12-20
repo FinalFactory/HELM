@@ -1,0 +1,217 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Helm.App.ViewModels.Pages"
+             xmlns:net="using:Helm.App.ViewModels.Network"
+             xmlns:graphs="using:Helm.App.Graphs"
+             x:Class="Helm.App.Views.Network.ActivityAppsView"
+             x:DataType="pages:ActivityPageViewModel">
+  <!--
+    Apps: one row per application that used the network in the range (busiest first), with its rates now, bytes in the
+    range, remote endpoints and the last five minutes as a sparkline; chips for listening sockets and a HELM block.
+    Right: the selected application's traffic over the range, its sockets now and its connection log.
+  -->
+  <Grid ColumnDefinitions="*,410" ColumnSpacing="12">
+    <Border Classes="panel">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="14,10">
+          <TextBlock Classes="micro" Text="APPLICATIONS" VerticalAlignment="Center" />
+          <TextBlock x:Name="AppCountText" Grid.Column="1" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                     Text="{Binding AppCountText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </Grid>
+        <Border DockPanel.Dock="Top" Classes="tablehead">
+          <Grid ColumnDefinitions="*,104,104,184,64,72" ColumnSpacing="10">
+            <Button x:Name="AppHeader" Classes="flat header" Classes.sorted="{Binding AppColumn.IsSorted}"
+                    Command="{Binding AppColumn.SortCommand}" Content="{Binding AppColumn.Text}" />
+            <Button x:Name="ReceiveHeader" Grid.Column="1" Classes="flat header" HorizontalContentAlignment="Right"
+                    Classes.sorted="{Binding ReceiveColumn.IsSorted}" Command="{Binding ReceiveColumn.SortCommand}"
+                    Content="{Binding ReceiveColumn.Text}" />
+            <Button x:Name="SendHeader" Grid.Column="2" Classes="flat header" HorizontalContentAlignment="Right"
+                    Classes.sorted="{Binding SendColumn.IsSorted}" Command="{Binding SendColumn.SortCommand}"
+                    Content="{Binding SendColumn.Text}" />
+            <Button x:Name="RangeHeader" Grid.Column="3" Classes="flat header" HorizontalContentAlignment="Right"
+                    Classes.sorted="{Binding RangeColumn.IsSorted}" Command="{Binding RangeColumn.SortCommand}"
+                    Content="{Binding RangeColumn.Text}" />
+            <Button x:Name="RemotesHeader" Grid.Column="4" Classes="flat header" HorizontalContentAlignment="Right"
+                    Classes.sorted="{Binding RemotesColumn.IsSorted}" Command="{Binding RemotesColumn.SortCommand}"
+                    Content="{Binding RemotesColumn.Text}" />
+            <TextBlock Grid.Column="5" Text="5 MIN" HorizontalAlignment="Right" />
+          </Grid>
+        </Border>
+        <Panel>
+          <TextBlock x:Name="AppsMessage" Classes="secondary" Margin="14,12" TextWrapping="Wrap" MaxWidth="640"
+                     HorizontalAlignment="Left" IsVisible="{Binding ShowsAppsMessage}" Text="{Binding AppsMessage}" />
+          <ListBox x:Name="AppList" Classes="table" ItemsSource="{Binding Apps}" SelectedItem="{Binding SelectedApp}">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="net:ActivityAppRowViewModel">
+                <Grid ColumnDefinitions="*,104,104,184,64,72" ColumnSpacing="10" Classes.idle="{Binding IsIdle}">
+                  <DockPanel>
+                    <Panel DockPanel.Dock="Right" Classes="rowaction">
+                      <Button Classes="flat outline danger rowbutton" Content="Block"
+                              IsVisible="{Binding CanBlock}" AutomationProperties.Name="Block application"
+                              Command="{Binding $parent[UserControl].((pages:ActivityPageViewModel)DataContext).RequestBlockCommand}"
+                              CommandParameter="{Binding}"
+                              ToolTip.Tip="Block this application in the firewall (asks first)" />
+                    </Panel>
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                 ToolTip.Tip="{Binding PathToolTip}" />
+                      <!-- Two installs of the same program: where each one lives. -->
+                      <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                                 Text="{Binding Location}" IsVisible="{Binding HasLocation}" VerticalAlignment="Center"
+                                 TextTrimming="CharacterEllipsis" MaxWidth="120" ToolTip.Tip="{Binding PathToolTip}" />
+                      <Border Classes="chip muted" IsVisible="{Binding IsListening}"
+                              ToolTip.Tip="Has a socket waiting for incoming connections">
+                        <TextBlock Text="listening" />
+                      </Border>
+                      <Border Classes="chip crit" IsVisible="{Binding IsBlocked}" ToolTip.Tip="A HELM firewall rule blocks it">
+                        <TextBlock Text="blocked" />
+                      </Border>
+                    </StackPanel>
+                  </DockPanel>
+                  <TextBlock Grid.Column="1" Classes="cell number" Text="{Binding ReceiveText}" />
+                  <TextBlock Grid.Column="2" Classes="cell number" Text="{Binding SendText}" />
+                  <TextBlock Grid.Column="3" Classes="cell number" Text="{Binding RangeText}" />
+                  <TextBlock Grid.Column="4" Classes="cell number" Text="{Binding RemotesText}" />
+                  <graphs:Sparkline Grid.Column="5" Height="22" History="{Binding History}"
+                                    Sensor="{Binding ReceiveSensor}" SecondarySensor="{Binding SendSensor}"
+                                    Now="{Binding Now}" Window="0:5:0" Minimum="0"
+                                    StrokeColor="{Binding $parent[UserControl].((pages:ActivityPageViewModel)DataContext).Palette.Network}" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Panel>
+      </DockPanel>
+    </Border>
+
+    <!-- The selected application -->
+    <Border x:Name="AppDetails" Grid.Column="1" Classes="panel">
+      <Panel>
+        <TextBlock Classes="muted" Margin="16,14" IsVisible="{Binding !HasSelection}" TextWrapping="Wrap"
+                   Text="Select an application to see its traffic and connections." />
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding HasSelection}">
+          <StackPanel Margin="16,14">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                <Button x:Name="BlockAppButton" Classes="flat outline danger" Content="Block app"
+                        Command="{Binding RequestBlockSelectedCommand}"
+                        IsVisible="{Binding !SelectedApp.IsBlocked, FallbackValue=False}"
+                        ToolTip.Tip="Add a firewall rule that blocks this application (asks first)" />
+                <Button x:Name="UnblockAppButton" Classes="flat outline" Content="Remove block"
+                        Command="{Binding RequestUnblockSelectedCommand}"
+                        IsVisible="{Binding SelectedApp.IsBlocked, FallbackValue=False}" />
+              </StackPanel>
+              <StackPanel Spacing="4">
+                <TextBlock x:Name="SelectedAppTitle" Text="{Binding SelectedApp.Name, FallbackValue=''}"
+                           FontWeight="SemiBold" FontSize="{StaticResource Helm.FontSize.Title}"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                           Text="{Binding SelectedApp.ProgramText, FallbackValue=''}" TextTrimming="CharacterEllipsis"
+                           ToolTip.Tip="{Binding SelectedApp.ProgramText, FallbackValue=''}" />
+              </StackPanel>
+            </DockPanel>
+
+            <Grid ColumnDefinitions="*,*,*" Margin="0,14,0,0">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="micro muted" Text="RECEIVE" />
+                <TextBlock Classes="value" FontSize="{StaticResource Helm.FontSize.Title}"
+                           Text="{Binding SelectedApp.ReceiveText, FallbackValue=''}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Classes="micro muted" Text="SEND" />
+                <TextBlock Classes="value" FontSize="{StaticResource Helm.FontSize.Title}"
+                           Text="{Binding SelectedApp.SendText, FallbackValue=''}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="2">
+                <TextBlock Classes="micro muted" Text="REMOTES" />
+                <TextBlock Classes="value" FontSize="{StaticResource Helm.FontSize.Title}"
+                           Text="{Binding SelectedApp.RemotesText, FallbackValue=''}" />
+              </StackPanel>
+            </Grid>
+
+            <DockPanel Margin="0,16,0,6">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center"
+                          IsVisible="{Binding MeasuresTraffic}">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Rectangle Classes="swatch" Fill="{StaticResource Helm.Brush.Metric.Network}" />
+                  <TextBlock Classes="muted" FontSize="{StaticResource Helm.FontSize.Micro}" Text="receive" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Rectangle Classes="swatch" Height="1" Fill="{StaticResource Helm.Brush.Text.Secondary}" />
+                  <TextBlock Classes="muted" FontSize="{StaticResource Helm.FontSize.Micro}" Text="send" />
+                </StackPanel>
+              </StackPanel>
+              <TextBlock Classes="micro" VerticalAlignment="Center"><Run Text="TRAFFIC · " /><Run
+                Text="{Binding RangeText}" /></TextBlock>
+            </DockPanel>
+            <graphs:TimeGraph x:Name="AppTrafficGraph" Height="150" IsVisible="{Binding MeasuresTraffic}"
+                              History="{Binding Traffic}" Sensor="{Binding SelectedApp.ReceiveSensor, FallbackValue={x:Null}}"
+                              SecondarySensor="{Binding SelectedApp.SendSensor, FallbackValue={x:Null}}"
+                              Now="{Binding Now}" Axis="{Binding Axis}" CursorModel="{Binding Cursor}"
+                              MetricColor="{Binding Palette.Network}" Minimum="0" GridDivisions="2" ShowBand="False"
+                              ValueFormat="{Binding FormatRate}" />
+            <TextBlock x:Name="TrafficNotMeasuredText" Classes="muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                       TextWrapping="Wrap" IsVisible="{Binding !MeasuresTraffic}"
+                       Text="Traffic is not measured here, so there is no graph; the connections below are." />
+
+            <DockPanel Margin="0,16,0,6">
+              <TextBlock DockPanel.Dock="Right" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                         Text="{Binding SelectedConnectionsText}" VerticalAlignment="Center" />
+              <TextBlock Classes="micro" Text="CONNECTIONS NOW" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock Classes="muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                       IsVisible="{Binding !HasSelectedConnections}" Text="No socket open now." />
+            <ItemsControl x:Name="SelectedConnectionList" ItemsSource="{Binding SelectedConnections}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="net:ConnectionRowViewModel">
+                  <Border Classes="detailrow">
+                    <Grid ColumnDefinitions="38,*,Auto" ColumnSpacing="8">
+                      <TextBlock Classes="cell muted" Text="{Binding ProtocolText}" />
+                      <StackPanel Grid.Column="1" Spacing="1">
+                        <TextBlock Classes="cell" Text="{Binding HostText}" />
+                        <TextBlock Classes="cell muted" FontSize="{StaticResource Helm.FontSize.Micro}">
+                          <Run Text="{Binding RemoteText}" /><Run Text="  from " /><Run Text="{Binding LocalText}" />
+                        </TextBlock>
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" Classes="cell secondary" Text="{Binding StateText}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <DockPanel Margin="0,16,0,6">
+              <TextBlock DockPanel.Dock="Right" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                         Text="{Binding SelectedLogText}" VerticalAlignment="Center" />
+              <TextBlock Classes="micro" Text="CONNECTION LOG" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock Classes="muted" FontSize="{StaticResource Helm.FontSize.Small}" IsVisible="{Binding !HasSelectedLog}"
+                       Text="No remote endpoint recorded in this range." />
+            <ItemsControl x:Name="SelectedLogList" ItemsSource="{Binding SelectedLog}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="net:ConnectionLogRowViewModel">
+                  <Border Classes="detailrow">
+                    <Grid ColumnDefinitions="38,*,Auto" ColumnSpacing="8">
+                      <TextBlock Classes="cell muted" Text="{Binding ProtocolText}" />
+                      <StackPanel Grid.Column="1" Spacing="1">
+                        <TextBlock Classes="cell" Text="{Binding HostText}" />
+                        <TextBlock Classes="cell muted" FontSize="{StaticResource Helm.FontSize.Micro}">
+                          <Run Text="{Binding RemoteText}" /><Run Text="  first " /><Run Text="{Binding FirstSeenText}" />
+                        </TextBlock>
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Ellipse Width="6" Height="6" Classes="state" Classes.live="{Binding IsOpen}"
+                                 IsVisible="{Binding IsOpen}" VerticalAlignment="Center" />
+                        <TextBlock Classes="cell secondary" Text="{Binding LastSeenText}" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </Panel>
+    </Border>
+  </Grid>
+</UserControl>

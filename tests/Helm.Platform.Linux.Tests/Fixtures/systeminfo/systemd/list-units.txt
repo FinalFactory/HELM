@@ -1,0 +1,38 @@
+dbus.service                                       loaded    inactive dead    D-Bus System Message Bus
+display-manager.service                            not-found inactive dead    display-manager.service
+emergency.service                                  loaded    inactive dead    Emergency Shell
+helm-dyn.service                                   loaded    active   running HELM fixture: dynamic user
+helm-fail.service                                  loaded    failed   failed  HELM fixture: fails at once
+helm-inst@dev-disk-by\x2duuid-1A2B\x2d3C4D.service loaded    active   running HELM fixture instance dev/disk/by-uuid/1A2B-3C4D
+helm-oneshot.service                               loaded    active   exited  Überwachung – HELM fixture oneshot
+helm-web.service                                   loaded    active   running HELM fixture: web   server  (nobody)
+initrd-cleanup.service                             loaded    inactive dead    Cleaning Up and Shutting Down Daemons
+initrd-parse-etc.service                           loaded    inactive dead    Mountpoints Configured in the Real Root
+initrd-switch-root.service                         loaded    inactive dead    Switch Root
+initrd-udevadm-cleanup-db.service                  loaded    inactive dead    Cleanup udev Database
+modprobe@dm_mod.service                            loaded    inactive dead    Load Kernel Module dm_mod
+modprobe@loop.service                              loaded    inactive dead    Load Kernel Module loop
+plymouth-start.service                             not-found inactive dead    plymouth-start.service
+rescue.service                                     loaded    inactive dead    Rescue Shell
+syslog.service                                     not-found inactive dead    syslog.service
+systemd-battery-check.service                      loaded    inactive dead    Check battery level during early boot
+systemd-bsod.service                               loaded    inactive dead    Displays emergency message in full screen.
+systemd-fsck-root.service                          loaded    inactive dead    File System Check on Root Device
+systemd-fsckd.service                              loaded    inactive dead    File System Check Daemon to report status
+systemd-hibernate-resume.service                   loaded    inactive dead    Resume from hibernation
+systemd-journald.service                           loaded    active   running Journal Service
+systemd-pcrphase-initrd.service                    loaded    inactive dead    TPM2 PCR Barrier (initrd)
+systemd-remount-fs.service                         loaded    active   exited  Remount Root and Kernel File Systems
+systemd-repart.service                             loaded    inactive dead    Repartition Root Disk
+systemd-soft-reboot.service                        loaded    inactive dead    Reboot System Userspace
+systemd-sysext.service                             loaded    inactive dead    Merge System Extension Images into /usr/ and /opt/
+systemd-sysusers.service                           loaded    inactive dead    Create System Users
+systemd-tmpfiles-clean.service                     loaded    inactive dead    Cleanup of Temporary Directories
+systemd-tmpfiles-setup-dev-early.service           loaded    active   exited  Create Static Device Nodes in /dev gracefully
+systemd-tmpfiles-setup-dev.service                 loaded    active   exited  Create Static Device Nodes in /dev
+systemd-tmpfiles-setup.service                     loaded    active   exited  Create Volatile Files and Directories
+systemd-udev-settle.service                        not-found inactive dead    systemd-udev-settle.service
+systemd-udev-trigger.service                       not-found inactive dead    systemd-udev-trigger.service
+systemd-udevd.service                              not-found inactive dead    systemd-udevd.service
+systemd-update-done.service                        loaded    inactive dead    Update is Completed
+systemd-update-utmp-runlevel.service               not-found inactive dead    systemd-update-utmp-runlevel.service

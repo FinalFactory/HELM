@@ -1,0 +1,92 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Helm.App.ViewModels"
+             xmlns:views="using:Helm.App.Views"
+             xmlns:graphs="using:Helm.App.Graphs"
+             x:Class="Helm.App.Views.OverviewView"
+             x:DataType="vm:OverviewViewModel">
+  <!-- Spec section 6: the CPU card on top, two rows of graph cards (memory, network, GPU, disk) below it, the process
+       panel on the right. Every card's header carries the current value; the graphs grow with the window. -->
+  <Grid Margin="14" ColumnSpacing="12">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="0.4*" MinWidth="400" MaxWidth="560" />
+    </Grid.ColumnDefinitions>
+
+    <Grid RowDefinitions="42*,58*" RowSpacing="12">
+      <!-- Main card: CPU on the shared time axis, with the per-thread heat strip. -->
+      <Panel x:Name="CpuCard" Grid.RowSpan="{Binding CpuRowSpan}" IsVisible="{Binding ShowCpu}">
+        <Border Classes="panel" Padding="14,12,14,12">
+          <Grid RowDefinitions="Auto,*,Auto">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,0,8">
+              <StackPanel Spacing="2">
+                <!-- The "TIME AXIS" caption gives way before it would run into the label in a narrow card. -->
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <Rectangle Width="6" Height="6" Fill="{Binding CpuBrush}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="CpuLabelText" Classes="micro" Text="CPU · UTILIZATION" />
+                  </StackPanel>
+                  <views:FitOrHide x:Name="TimeAxisHost" Grid.Column="1" HorizontalAlignment="Right">
+                    <TextBlock x:Name="TimeAxisText" Classes="micro muted" Text="TIME AXIS" />
+                  </views:FitOrHide>
+                </Grid>
+                <TextBlock x:Name="CpuValueText" Classes="value" FontSize="{StaticResource Helm.FontSize.Headline}"
+                           TextWrapping="NoWrap"><Run Text="{Binding CpuValue}" /><Run Text=" "
+                    FontSize="{StaticResource Helm.FontSize.Small}" /><Run Text="{Binding CpuUnit}"
+                    FontSize="{StaticResource Helm.FontSize.Small}" FontWeight="Normal"
+                    Foreground="{StaticResource Helm.Brush.Text.Muted}" /></TextBlock>
+                <TextBlock x:Name="CpuDetailText" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                           TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"><Run Text="{Binding CpuDetail}" /><Run
+                    Text="{Binding CpuPower}" /></TextBlock>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                <StackPanel Orientation="Horizontal">
+                  <Button x:Name="LogButton" Classes="flat segment first" Classes.active="{Binding IsLogarithmic}"
+                          Command="{Binding SetLogarithmicCommand}" Content="Log" />
+                  <Button x:Name="LinearButton" Classes="flat segment last" Classes.active="{Binding !IsLogarithmic}"
+                          Command="{Binding SetLinearCommand}" Content="Linear" />
+                </StackPanel>
+              </StackPanel>
+            </Grid>
+
+            <graphs:TimeGraph x:Name="CpuGraph" Grid.Row="1" MinHeight="80"
+                              History="{Binding History}" Sensor="{Binding CpuSensor}" Now="{Binding Now}"
+                              Axis="{Binding Axis}" CursorModel="{Binding Cursor}" MetricColor="{Binding CpuColor}"
+                              Minimum="0" Maximum="100" GridDivisions="4"
+                              ValueFormat="{Binding FormatPercent}" AxisFormat="{Binding FormatPercentAxis}"
+                              Markers="{Binding Markers}" MarkerCommand="{Binding OpenIncidentCommand}" />
+
+            <Grid Grid.Row="2" ColumnDefinitions="Auto,*,38" ColumnSpacing="12" Margin="0,8,0,0">
+              <TextBlock Classes="micro muted" Text="THREADS" VerticalAlignment="Center" />
+              <graphs:CoreHeatStrip x:Name="HeatStrip" Grid.Column="1" Values="{Binding CoreLoads}" />
+            </Grid>
+          </Grid>
+        </Border>
+        <!-- Corner ticks: the sci-fi detail of the main panel. -->
+        <Path Data="M0.5,9 L0.5,0.5 L9,0.5" Stroke="{StaticResource Helm.Brush.Accent}" StrokeThickness="1"
+              HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False" />
+        <Path Data="M0,8.5 L8.5,8.5 L8.5,0" Stroke="{StaticResource Helm.Brush.Accent}" StrokeThickness="1"
+              HorizontalAlignment="Right" VerticalAlignment="Bottom" IsHitTestVisible="False" />
+      </Panel>
+
+      <!-- Two rows of graph cards; the grid's gutters match the page's 12 px spacing. -->
+      <ItemsControl x:Name="Cards" Grid.Row="{Binding CardsRow}" Grid.RowSpan="{Binding CardsRowSpan}"
+                    ItemsSource="{Binding Cards}" IsVisible="{Binding HasCards}" Margin="-6">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="{Binding CardColumns}" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:VitalViewModel">
+            <views:VitalTile Margin="6" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Grid>
+
+    <Border Grid.Column="1" Classes="panel">
+      <views:ProcessTable x:Name="ProcessPanel" DataContext="{Binding Processes}" />
+    </Border>
+  </Grid>
+</UserControl>

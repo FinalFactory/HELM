@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:palette="using:Helm.App.ViewModels.Palette"
+             x:Class="Helm.App.Views.Palette.PaletteDropdown"
+             x:DataType="palette:CommandPaletteViewModel">
+  <!--
+    The palette's result list under the title-bar search box. Rows are not focusable, so typing continues in the box;
+    the keys are handled there (arrows, Enter, Esc).
+  -->
+  <Border Classes="overlay">
+    <DockPanel>
+      <Border DockPanel.Dock="Bottom" Padding="12,6" BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="0,1,0,0">
+        <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                   Text="↑ ↓ select · Enter open · Esc close" />
+      </Border>
+      <TextBlock x:Name="EmptyText" DockPanel.Dock="Top" Classes="muted" Margin="12,10" IsVisible="{Binding IsEmpty}"
+                 Text="Nothing matches. Try a page, a process name or PID, or an action." TextWrapping="Wrap" />
+      <ScrollViewer MaxHeight="560" HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl x:Name="ResultList" ItemsSource="{Binding Results}" Margin="0,4">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="palette:PaletteItemViewModel">
+              <Button Classes="flat result" Classes.selected="{Binding IsSelected}" Command="{Binding RunCommand}"
+                      AutomationProperties.Name="{Binding Title}">
+                <Grid ColumnDefinitions="64,Auto,*" ColumnSpacing="10">
+                  <TextBlock Classes="micro muted" FontSize="10" Text="{Binding KindLabel}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Title}" VerticalAlignment="Center"
+                             Foreground="{StaticResource Helm.Brush.Text.Primary}" />
+                  <TextBlock Grid.Column="2" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                             Text="{Binding Detail}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                             HorizontalAlignment="Right" />
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </DockPanel>
+  </Border>
+</UserControl>

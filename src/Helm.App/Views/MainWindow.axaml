@@ -1,0 +1,257 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Helm.App.ViewModels"
+        xmlns:views="using:Helm.App.Views"
+        xmlns:pages="using:Helm.App.ViewModels.Pages"
+        xmlns:pagesView="using:Helm.App.Views.Pages"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
+        xmlns:paletteView="using:Helm.App.Views.Palette"
+        xmlns:alertsView="using:Helm.App.Views.Alerts"
+        xmlns:incidentsView="using:Helm.App.Views.Incidents"
+        x:Class="Helm.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="HELM"
+        Icon="/Assets/helm.ico"
+        Width="1440" Height="900"
+        MinWidth="960" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="44"
+        Classes.compact="{Binding IsCompact}">
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:OverviewViewModel">
+      <views:OverviewView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:PlaceholderPageViewModel">
+      <views:PlaceholderView />
+    </DataTemplate>
+    <DataTemplate DataType="pages:ProcessesPageViewModel">
+      <pagesView:ProcessesPageView />
+    </DataTemplate>
+    <DataTemplate DataType="pages:PerformancePageViewModel">
+      <pagesView:PerformancePageView />
+    </DataTemplate>
+    <DataTemplate DataType="pages:NetworkPageViewModel">
+      <pagesView:NetworkPageView />
+    </DataTemplate>
+    <DataTemplate DataType="pages:StoragePageViewModel">
+      <pagesView:StoragePageView />
+    </DataTemplate>
+    <DataTemplate DataType="pages:ServicesPageViewModel">
+      <pagesView:ServicesPageView />
+    </DataTemplate>
+    <DataTemplate DataType="pages:StartupPageViewModel">
+      <pagesView:StartupPageView />
+    </DataTemplate>
+    <DataTemplate DataType="pages:UsersPageViewModel">
+      <pagesView:UsersPageView />
+    </DataTemplate>
+    <DataTemplate DataType="pages:HardwarePageViewModel">
+      <pagesView:HardwarePageView />
+    </DataTemplate>
+    <DataTemplate DataType="pages:HistoryPageViewModel">
+      <pagesView:HistoryPageView />
+    </DataTemplate>
+    <DataTemplate DataType="pages:IncidentsPageViewModel">
+      <pagesView:IncidentsPageView />
+    </DataTemplate>
+    <DataTemplate DataType="pages:PowerPageViewModel">
+      <pagesView:PowerPageView />
+    </DataTemplate>
+    <DataTemplate DataType="pages:ActivityPageViewModel">
+      <pagesView:ActivityPageView />
+    </DataTemplate>
+    <DataTemplate DataType="pages:SettingsPageViewModel">
+      <pagesView:SettingsPageView />
+    </DataTemplate>
+  </Window.DataTemplates>
+
+  <Window.Styles>
+    <Style Selector="TextBlock.navheader">
+      <Setter Property="Margin" Value="10,0,10,6" />
+    </Style>
+    <!-- Tight rail: shorter entries and gaps, so all 14 entries fit at the window's minimum height. -->
+    <Style Selector="Border#Rail.tight">
+      <Setter Property="Padding" Value="8,10" />
+    </Style>
+    <Style Selector="Border#Rail.tight Button.nav">
+      <Setter Property="Height" Value="28" />
+    </Style>
+    <Style Selector="Border#Rail.tight StackPanel.navgroups">
+      <Setter Property="Spacing" Value="10" />
+    </Style>
+    <Style Selector="Border#Rail.tight TextBlock.navheader">
+      <Setter Property="Margin" Value="10,0,10,3" />
+    </Style>
+  </Window.Styles>
+
+  <Panel x:Name="RootPanel">
+    <DockPanel>
+      <!-- Title bar: logo, product, host and uptime, search, sampling state. The row doubles as the window's drag area. -->
+      <Border x:Name="TitleBar" DockPanel.Dock="Top" Height="44" Background="{StaticResource Helm.Brush.Bg.Panel}"
+              BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="0,0,0,1"
+              chrome:WindowDecorationProperties.ElementRole="TitleBar">
+        <Grid x:Name="TitleBarGrid" ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="20" Margin="16,0,16,0">
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <Path Width="18" Height="18" Data="M1,9 L5,9 L7,3 L10,15 L12,9 L17,9" Stroke="{StaticResource Helm.Brush.Accent}"
+                  StrokeThickness="1.6" StrokeJoin="Round" StrokeLineCap="Round" />
+            <TextBlock Text="HELM" FontWeight="SemiBold" FontSize="{StaticResource Helm.FontSize.Title}"
+                       LetterSpacing="{StaticResource Helm.LetterSpacing.Title}" VerticalAlignment="Center" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+            <TextBlock x:Name="HostNameText" Classes="mono secondary" FontSize="{StaticResource Helm.FontSize.Small}"
+                       Text="{Binding HostName}" />
+            <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Small}" Text="{Binding Uptime}" />
+          </StackPanel>
+          <!-- Search / command palette (Ctrl+K). The result list is an overlay below, positioned in code-behind. -->
+          <Border x:Name="FindField" Grid.Column="2" Classes="field" Height="28" MaxWidth="420" HorizontalAlignment="Stretch"
+                  VerticalAlignment="Center" Padding="10,0" chrome:WindowDecorationProperties.ElementRole="User">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+              <TextBlock Classes="micro muted" Text="FIND" VerticalAlignment="Center" LetterSpacing="1.32" />
+              <TextBox x:Name="FindBox" Grid.Column="1" Classes="bare" PlaceholderText="page, process, PID, action"
+                       Text="{Binding Palette.Query}" />
+              <TextBlock Grid.Column="2" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                         Text="Ctrl K" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+          <!-- Spec section 12: the user marks a slow moment; the last seconds are recorded as an incident. -->
+          <Button x:Name="SlowButton" Grid.Column="3" Classes="action slow" VerticalAlignment="Center"
+                  AutomationProperties.Name="That was slow just now"
+                  Command="{Binding Incidents.MarkSlowNowCommand}" chrome:WindowDecorationProperties.ElementRole="User"
+                  ToolTip.Tip="Record the last seconds of every sensor as an incident, with what stood out (Incidents)">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Path Width="10" Height="10" Data="M5,0.5 A4.5,4.5 0 1 1 4.99,0.5 M5,2.5 L5,5 L6.8,6.2"
+                    Stroke="{StaticResource Helm.Brush.State.Warn}" StrokeThickness="1.2" StrokeLineCap="Round"
+                    VerticalAlignment="Center" />
+              <TextBlock Text="That was slow just now" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Ellipse Width="6" Height="6" Classes="state" Classes.live="{Binding IsLive}"
+                     Classes.warn="{Binding HasSamplingProblem}" />
+            <TextBlock x:Name="SamplingStateText" Classes="mono secondary" FontSize="{StaticResource Helm.FontSize.Small}"
+                       Classes.warn="{Binding HasSamplingProblem}" Text="{Binding SamplingState}" />
+          </StackPanel>
+          <!-- Room for the system caption buttons when the client area is extended into the title bar. -->
+          <Panel x:Name="CaptionSpacer" Grid.Column="5" Width="0" />
+        </Grid>
+      </Border>
+
+      <!-- Status bar -->
+      <Border DockPanel.Dock="Bottom" MinHeight="28" Padding="16,4" Background="{StaticResource Helm.Brush.Bg.Panel}"
+              BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="0,1,0,0">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="22" VerticalAlignment="Center">
+            <!-- Quiet update indicator: shown only when the user enabled startup checks (or checked manually) and a newer release exists. -->
+            <Button x:Name="UpdateIndicator" Classes="flat" Command="{Binding OpenUpdatesCommand}"
+                    IsVisible="{Binding HasUpdateAvailable}"
+                    ToolTip.Tip="A newer HELM release is available on GitHub (click to open Settings → About)">
+              <TextBlock Classes="mono accent" FontSize="{StaticResource Helm.FontSize.Micro}"
+                         Text="{Binding UpdateIndicatorText}" VerticalAlignment="Center" />
+            </Button>
+            <!-- Alerts: quiet text when none fire, the warning colour and a count while some do. -->
+            <Button x:Name="AlertsIndicator" Classes="flat" Command="{Binding Alerts.ToggleListCommand}"
+                    AutomationProperties.Name="{Binding Alerts.IndicatorText, StringFormat='Alerts: {0}'}"
+                    ToolTip.Tip="Alerts">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <Ellipse x:Name="AlertsIndicatorDot" Width="6" Height="6" VerticalAlignment="Center" Classes="state"
+                         Classes.warn="{Binding Alerts.HasActiveWarning}" Classes.crit="{Binding Alerts.HasActiveCritical}"
+                         IsVisible="{Binding Alerts.HasActive}" />
+                <TextBlock x:Name="AlertsIndicatorText" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                           Classes.warn="{Binding Alerts.HasActiveWarning}" Classes.crit="{Binding Alerts.HasActiveCritical}"
+                           Text="{Binding Alerts.IndicatorText}" />
+              </StackPanel>
+            </Button>
+            <TextBlock x:Name="CollectorText" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                       Classes.warn="{Binding HasCollectorNote}" Text="{Binding CollectorText}" VerticalAlignment="Center"
+                       ToolTip.Tip="{Binding CollectorTip}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="22" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Ellipse Width="6" Height="6" VerticalAlignment="Center" Classes="state" Classes.live="{Binding SourcesHealthy}" />
+              <TextBlock x:Name="SourcesText" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                         Text="{Binding SourcesText}" />
+            </StackPanel>
+            <TextBlock x:Name="ProcessCountText" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                       Text="{Binding ProcessCountText}" />
+            <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}" Text="{Binding ThreadCountText}" />
+            <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}" Text="{Binding IntervalText}" />
+            <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}" Text="{Binding HistoryText}" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <!-- Navigation rail -->
+      <Border x:Name="Rail" DockPanel.Dock="Left" Width="{StaticResource Helm.RailWidth}" Padding="8,14"
+              Background="{StaticResource Helm.Brush.Bg.Rail}" BorderBrush="{StaticResource Helm.Brush.Line}"
+              BorderThickness="0,0,1,0">
+        <DockPanel>
+          <Button x:Name="SettingsNavButton" DockPanel.Dock="Bottom" Classes="flat nav"
+                  AutomationProperties.Name="{Binding SettingsItem.Title}"
+                  Classes.selected="{Binding SettingsItem.IsSelected}" Command="{Binding SettingsItem.SelectCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Rectangle Classes="navdot" Classes.on="{Binding SettingsItem.IsSelected}" />
+              <TextBlock Text="{Binding SettingsItem.Title}" />
+            </StackPanel>
+          </Button>
+          <!-- A short window makes the rail tight (MainWindow.UpdateRailDensity) so every entry stays visible; the
+               scroller is the fallback for anything taller (large fonts). -->
+          <ScrollViewer x:Name="NavScroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <ItemsControl x:Name="NavGroups" ItemsSource="{Binding Groups}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Classes="navgroups" Spacing="18" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:NavGroupViewModel">
+                <StackPanel Spacing="2">
+                  <TextBlock Classes="micro muted navheader" Text="{Binding Title}" />
+                  <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Spacing="2" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="vm:NavItemViewModel">
+                        <Button Classes="flat nav" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}"
+                                Tag="{Binding Key}" AutomationProperties.Name="{Binding Title}">
+                          <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Rectangle Classes="navdot" Classes.on="{Binding IsSelected}" />
+                            <TextBlock Text="{Binding Title}" />
+                          </StackPanel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+
+      <ContentControl x:Name="PageHost" Content="{Binding CurrentPage}" />
+    </DockPanel>
+
+    <!-- Overlays above the content: palette results, the alert list, the alert toast. -->
+    <Panel x:Name="PaletteHost" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding Palette.IsOpen}">
+      <paletteView:PaletteDropdown x:Name="PaletteDropdown" DataContext="{Binding Palette}" />
+    </Panel>
+    <Panel x:Name="AlertsFlyoutHost" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,12,32"
+           IsVisible="{Binding Alerts.IsListOpen}">
+      <alertsView:AlertsFlyout x:Name="AlertsFlyout" DataContext="{Binding Alerts}" />
+    </Panel>
+    <!-- Toasts stack in the corner: an incident above an alert when both show. -->
+    <StackPanel x:Name="ToastStack" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,16,40" Spacing="8">
+      <Panel x:Name="IncidentToastHost" IsVisible="{Binding Incidents.Toast.IsVisible}">
+        <incidentsView:IncidentToast x:Name="IncidentToast" DataContext="{Binding Incidents.Toast}" />
+      </Panel>
+      <Panel x:Name="ToastHost" IsVisible="{Binding Alerts.Toast.IsVisible}">
+        <alertsView:AlertToast x:Name="AlertToast" DataContext="{Binding Alerts.Toast}" />
+      </Panel>
+    </StackPanel>
+  </Panel>
+</Window>

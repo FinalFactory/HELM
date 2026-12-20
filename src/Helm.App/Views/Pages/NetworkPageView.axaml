@@ -1,0 +1,160 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Helm.App.ViewModels.Pages"
+             xmlns:procvm="using:Helm.App.ViewModels.Processes"
+             xmlns:graphs="using:Helm.App.Graphs"
+             x:Class="Helm.App.Views.Pages.NetworkPageView"
+             x:DataType="pages:NetworkPageViewModel">
+  <!--
+    Network: total receive and send on the shared time axis and cursor, platform extras as tiles, and one row per
+    interface. Interfaces without traffic and without a link are dimmed.
+  -->
+  <UserControl.Styles>
+    <Style Selector="ListBox.devices ListBoxItem">
+      <Setter Property="Height" Value="52" />
+    </Style>
+    <Style Selector="Grid.down">
+      <Setter Property="Opacity" Value="0.45" />
+    </Style>
+    <Style Selector="TextBlock.colhead">
+      <Setter Property="FontSize" Value="{StaticResource Helm.FontSize.Micro}" />
+      <Setter Property="LetterSpacing" Value="1.54" />
+      <Setter Property="Foreground" Value="{StaticResource Helm.Brush.Text.Muted}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid Margin="14" RowDefinitions="Auto,Auto,Auto,*">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <TextBlock Classes="micro muted" Text="TIME AXIS" VerticalAlignment="Center" />
+        <StackPanel Orientation="Horizontal">
+          <Button x:Name="LogButton" Classes="flat segment first" Classes.active="{Binding IsLogarithmic}"
+                  Command="{Binding SetLogarithmicCommand}" Content="Log" />
+          <Button x:Name="LinearButton" Classes="flat segment last" Classes.active="{Binding !IsLogarithmic}"
+                  Command="{Binding SetLinearCommand}" Content="Linear" />
+        </StackPanel>
+      </StackPanel>
+      <TextBlock Classes="micro" Text="{Binding Label}" VerticalAlignment="Center" />
+    </DockPanel>
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,12,0,0">
+      <Border Classes="panel" Padding="14,12,14,10">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <TextBlock x:Name="ReceiveValueText" DockPanel.Dock="Right" Classes="value"
+                       FontSize="{StaticResource Helm.FontSize.Value}"><Run Text="{Binding ReceiveValue}" /><Run
+                Text=" " FontSize="{StaticResource Helm.FontSize.Small}" /><Run Text="{Binding ReceiveUnit}"
+                FontSize="{StaticResource Helm.FontSize.Small}" FontWeight="Normal"
+                Foreground="{StaticResource Helm.Brush.Text.Muted}" /></TextBlock>
+            <TextBlock Classes="micro" Text="NETWORK · RECEIVE" VerticalAlignment="Center" />
+          </DockPanel>
+          <graphs:TimeGraph x:Name="ReceiveGraph" Height="170" History="{Binding History}"
+                            Sensor="{Binding ReceiveSensor}" Now="{Binding Now}" Axis="{Binding Axis}"
+                            CursorModel="{Binding Cursor}" MetricColor="{Binding NetworkColor}" Minimum="0"
+                            GridDivisions="2" ShowBand="False" ValueFormat="{Binding FormatRate}" />
+        </DockPanel>
+      </Border>
+      <Border Grid.Column="1" Classes="panel" Padding="14,12,14,10">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <TextBlock x:Name="SendValueText" DockPanel.Dock="Right" Classes="value"
+                       FontSize="{StaticResource Helm.FontSize.Value}"><Run Text="{Binding SendValue}" /><Run
+                Text=" " FontSize="{StaticResource Helm.FontSize.Small}" /><Run Text="{Binding SendUnit}"
+                FontSize="{StaticResource Helm.FontSize.Small}" FontWeight="Normal"
+                Foreground="{StaticResource Helm.Brush.Text.Muted}" /></TextBlock>
+            <TextBlock Classes="micro" Text="NETWORK · SEND" VerticalAlignment="Center" />
+          </DockPanel>
+          <graphs:TimeGraph x:Name="SendGraph" Height="170" History="{Binding History}" Sensor="{Binding SendSensor}"
+                            Now="{Binding Now}" Axis="{Binding Axis}" CursorModel="{Binding Cursor}"
+                            MetricColor="{Binding NetworkColor}" Minimum="0" GridDivisions="2" ShowBand="False"
+                            ValueFormat="{Binding FormatRate}" />
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <!-- Platform-specific sensors on the network component, shown generically. -->
+    <ItemsControl x:Name="ExtraTiles" Grid.Row="2" Margin="0,12,0,0" ItemsSource="{Binding Extras}"
+                  IsVisible="{Binding HasExtras}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Horizontal" Spacing="12" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate DataType="procvm:SensorTileViewModel">
+          <Border Classes="panel" Width="240" Padding="14,10">
+            <StackPanel Spacing="4">
+              <TextBlock Classes="micro" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <TextBlock Classes="value" FontSize="{StaticResource Helm.FontSize.Value}" VerticalAlignment="Bottom"><Run
+                    Text="{Binding Value}" /><Run Text=" " FontSize="{StaticResource Helm.FontSize.Small}" /><Run
+                    Text="{Binding Unit}" FontSize="{StaticResource Helm.FontSize.Small}" FontWeight="Normal"
+                    Foreground="{StaticResource Helm.Brush.Text.Muted}" /></TextBlock>
+                <graphs:Sparkline Grid.Column="1" Width="72" Height="28" VerticalAlignment="Bottom"
+                                  History="{Binding History}" Sensor="{Binding Sensor}" Now="{Binding Now}"
+                                  StrokeColor="{Binding Color}" Minimum="0" Maximum="{Binding SparkMaximum}" />
+              </Grid>
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <Border Grid.Row="3" Classes="panel" Margin="0,12,0,0">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="14,10">
+          <TextBlock Classes="micro" Text="INTERFACES" VerticalAlignment="Center" />
+          <TextBlock x:Name="InterfaceCountText" Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Small}"
+                     Text="{Binding InterfaceCountText}" VerticalAlignment="Center" />
+        </StackPanel>
+        <Border DockPanel.Dock="Top" Height="28" Padding="14,0" BorderBrush="{StaticResource Helm.Brush.Line}"
+                BorderThickness="0,1" IsVisible="{Binding !IsEmpty}">
+          <Grid ColumnDefinitions="*,96,110,196,196" ColumnSpacing="12">
+            <TextBlock Classes="colhead" Text="NAME" />
+            <TextBlock Grid.Column="1" Classes="colhead" Text="KIND" />
+            <TextBlock Grid.Column="2" Classes="colhead" Text="LINK" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="3" Classes="colhead" Text="RECEIVE" Margin="0,0,84,0" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="4" Classes="colhead" Text="SEND" Margin="0,0,84,0" HorizontalAlignment="Right" />
+          </Grid>
+        </Border>
+        <Panel>
+          <TextBlock x:Name="EmptyText" IsVisible="{Binding IsEmpty}" Text="{Binding EmptyText}" Classes="muted"
+                     Margin="14,12" TextWrapping="Wrap" />
+          <ListBox x:Name="InterfaceList" Classes="table devices" ItemsSource="{Binding Interfaces}">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="pages:NetworkInterfaceViewModel">
+                <Grid ColumnDefinitions="*,96,110,196,196" ColumnSpacing="12" Classes.down="{Binding IsDown}">
+                  <StackPanel VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="mono muted" FontSize="{StaticResource Helm.FontSize.Micro}"
+                               Text="{Binding DetailText}" TextTrimming="CharacterEllipsis"
+                               IsVisible="{Binding DetailText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" Classes="secondary" FontSize="{StaticResource Helm.FontSize.Small}"
+                             Text="{Binding KindText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="2" Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}"
+                             Text="{Binding LinkSpeedText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  <Grid Grid.Column="3" ColumnDefinitions="*,72" ColumnSpacing="12">
+                    <TextBlock Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}" Text="{Binding ReceiveText}"
+                               HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    <graphs:Sparkline Grid.Column="1" Height="28" History="{Binding History}"
+                                      Sensor="{Binding ReceiveSensor}" Now="{Binding Now}"
+                                      StrokeColor="{Binding Color}" Minimum="0" />
+                  </Grid>
+                  <Grid Grid.Column="4" ColumnDefinitions="*,72" ColumnSpacing="12">
+                    <TextBlock Classes="mono" FontSize="{StaticResource Helm.FontSize.Small}" Text="{Binding SendText}"
+                               HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    <graphs:Sparkline Grid.Column="1" Height="28" History="{Binding History}"
+                                      Sensor="{Binding SendSensor}" Now="{Binding Now}" StrokeColor="{Binding Color}"
+                                      Minimum="0" />
+                  </Grid>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Panel>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

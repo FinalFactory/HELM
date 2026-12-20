@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Helm.Runtime</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Helm.Platform\Helm.Platform.csproj" />
+    <PackageReference Include="Tomlyn" />
+    <InternalsVisibleTo Include="Helm.Runtime.Tests" />
+  </ItemGroup>
+</Project>

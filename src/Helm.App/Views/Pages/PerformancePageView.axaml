@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Helm.App.ViewModels.Pages"
+             xmlns:perf="using:Helm.App.ViewModels.Performance"
+             xmlns:perfViews="using:Helm.App.Views.Performance"
+             xmlns:graphs="using:Helm.App.Graphs"
+             x:Class="Helm.App.Views.Pages.PerformancePageView"
+             x:DataType="pages:PerformancePageViewModel">
+  <!-- Spec section 7: one page per device. Devices on the left (vitals-tile style), the selected one on the right. -->
+  <Grid ColumnDefinitions="272,*" ColumnSpacing="12" Margin="14">
+    <Border Classes="panel">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Classes="micro" Text="DEVICES" Margin="14,12,14,8" />
+        <ListBox x:Name="DeviceList" Classes="devices" ItemsSource="{Binding Devices}"
+                 SelectedItem="{Binding SelectedDevice}" SelectionMode="Single,AlwaysSelected">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="perf:DeviceItemViewModel">
+              <!-- Text on the left; the last minute fills the free space on the right, clipped to the tile. -->
+              <Grid ColumnDefinitions="*,0.55*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <Rectangle Width="6" Height="6" Fill="{Binding Brush}" VerticalAlignment="Center" />
+                  <TextBlock Classes="micro" Text="{Binding Label}" />
+                </StackPanel>
+                <TextBlock Grid.Row="1" Text="{Binding Name}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"
+                           TextWrapping="NoWrap" ToolTip.Tip="{Binding Name}" />
+                <TextBlock Grid.Row="2" Classes="value" FontSize="{StaticResource Helm.FontSize.Title}"
+                           Margin="0,2,0,0" TextWrapping="NoWrap"><Run Text="{Binding Value}" /><Run Text=" "
+                    FontSize="{StaticResource Helm.FontSize.Micro}" /><Run Text="{Binding Unit}"
+                    FontSize="{StaticResource Helm.FontSize.Micro}" FontWeight="Normal"
+                    Foreground="{StaticResource Helm.Brush.Text.Muted}" /></TextBlock>
+                <TextBlock Grid.Row="3" Grid.ColumnSpan="2" Classes="mono muted"
+                           FontSize="{StaticResource Helm.FontSize.Micro}" Text="{Binding Sub}"
+                           TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                <graphs:Sparkline x:Name="DeviceSparkline" Grid.Column="1" Grid.RowSpan="3" MinHeight="36"
+                                  Margin="0,2,0,2" History="{Binding Context.History}" Sensor="{Binding SparkSensor}"
+                                  SecondarySensor="{Binding SparkSecondarySensor}" Now="{Binding Context.Now}"
+                                  StrokeColor="{Binding Color}" Minimum="{Binding SparkMinimum}"
+                                  Maximum="{Binding SparkMaximum}" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <ScrollViewer x:Name="DetailScroller" Grid.Column="1" HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto">
+      <ContentControl x:Name="DetailHost" Content="{Binding Detail}">
+        <ContentControl.DataTemplates>
+          <DataTemplate DataType="perf:DeviceDetailViewModel">
+            <perfViews:DeviceDetailView />
+          </DataTemplate>
+        </ContentControl.DataTemplates>
+      </ContentControl>
+    </ScrollViewer>
+
+    <Border Grid.Column="1" Classes="panel" Padding="14,12" VerticalAlignment="Top" IsVisible="{Binding IsEmpty}">
+      <StackPanel Spacing="6">
+        <TextBlock Classes="micro" Text="NO DEVICES" />
+        <TextBlock Classes="secondary" Text="{Binding EmptyText}" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

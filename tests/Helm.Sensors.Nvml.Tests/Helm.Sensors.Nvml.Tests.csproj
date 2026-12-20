@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Helm.Sensors.Nvml\Helm.Sensors.Nvml.csproj" />
+  </ItemGroup>
+</Project>

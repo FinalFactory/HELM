@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Helm.App</RootNamespace>
+    <AssemblyName>helm</AssemblyName>
+    <ApplicationIcon>Assets\helm.ico</ApplicationIcon>
+    <PublishAot>true</PublishAot>
+    <IsAotCompatible>true</IsAotCompatible>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <!--
+      Smallest gen0 budget 8 MiB (hex). The GC sizes gen0 from the CPU's L3 cache, tens of MB on large-cache CPUs, and
+      the app then carries that much uncollected garbage as committed (private) memory. At the UI's allocation rate
+      (well under 1 MB/s) 8 MiB still means a cheap gen0 collection only every few seconds. Measured on a Ryzen 9
+      9950X3D: committed GC memory 55-70 MB before, about 30 MB after. Native AOT only (the published app).
+    -->
+    <IlcArg Include="--runtimeopt:GCgen0size=800000" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Helm.Ipc\Helm.Ipc.csproj" />
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <InternalsVisibleTo Include="Helm.App.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Barlow and JetBrains Mono (SIL OFL 1.1): embedded, with their license texts shipped next to the binary. -->
+    <AvaloniaResource Include="Assets\Fonts\*.ttf" />
+    <AvaloniaResource Include="Assets\helm.ico" />
+    <None Include="Assets\Fonts\*.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- The third-party notices (Settings → About shows them) ship next to the binary. -->
+    <None Include="..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

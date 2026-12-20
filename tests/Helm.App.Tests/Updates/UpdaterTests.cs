@@ -1,5 +1,6 @@
 using System.Formats.Tar;
 using System.IO.Compression;
+using System.Net;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
@@ -236,6 +237,92 @@ public sealed class UpdaterTests
         Assert.Equal("RESTARTING…", vm.StatusBadge);
         Assert.False(vm.ShowInstall);
         Assert.Null(announcedTag);
+    }
+
+    [Fact]
+    public async Task Stable_release_check_uses_web_redirect_and_checksums_without_hitting_api_rate_limit()
+    {
+        var requestedUrls = new List<string>();
+        using var handler = new StubHttpHandler(req =>
+        {
+            var url = req.RequestUri!.ToString();
+            requestedUrls.Add($"{req.Method} {url}");
+            if (req.Method == HttpMethod.Head && url.EndsWith("/releases/latest", StringComparison.Ordinal))
+            {
+                var redirect = new HttpResponseMessage(HttpStatusCode.Found);
+                redirect.Headers.Location = new Uri("https://github.com/FinalFactory/HELM/releases/tag/v0.1.1");
+                return redirect;
+            }
+
+            if (url.EndsWith("/releases/download/v0.1.1/SHA256SUMS.txt", StringComparison.Ordinal))
+            {
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(
+                        "2e421866fb8b341e7ffa3b827e144a4613846c9d99916a5c89e1f35891237631  helm-win-x64.zip\n" +
+                        "3b43067a0d1d1914086e871d80d7573c0611d73fec8e79f9e5b5a4d4570aeacb  HELM-x86_64.AppImage\n"),
+                };
+            }
+
+            return new HttpResponseMessage(HttpStatusCode.Forbidden);
+        });
+        using var http = new HttpClient(handler);
+        var client = new GitHubReleaseClient(httpClient: http);
+
+        var release = await client.GetLatestReleaseAsync(includePrereleases: false, CancellationToken.None);
+
+        Assert.NotNull(release);
+        Assert.Equal("v0.1.1", release.TagName);
+        Assert.Equal(new SemanticVersion(0, 1, 1), release.Version);
+        Assert.Equal("https://github.com/FinalFactory/HELM/releases/tag/v0.1.1", release.HtmlUrl);
+        Assert.NotNull(ReleaseAssetSelector.SelectAsset(release.Assets, UpdatePackageKind.WindowsZip));
+        Assert.NotNull(ReleaseAssetSelector.SelectAsset(release.Assets, UpdatePackageKind.LinuxAppImage));
+        Assert.NotNull(ReleaseAssetSelector.FindChecksumsAsset(release.Assets));
+        Assert.DoesNotContain(requestedUrls, u => u.Contains("api.github.com", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Prerelease_check_falls_back_to_web_redirect_when_api_is_rate_limited()
+    {
+        using var handler = new StubHttpHandler(req =>
+        {
+            var url = req.RequestUri!.ToString();
+            if (url.Contains("api.github.com", StringComparison.Ordinal))
+            {
+                return new HttpResponseMessage(HttpStatusCode.Forbidden) { ReasonPhrase = "rate limit exceeded" };
+            }
+
+            if (req.Method == HttpMethod.Head && url.EndsWith("/releases/latest", StringComparison.Ordinal))
+            {
+                var redirect = new HttpResponseMessage(HttpStatusCode.Found);
+                redirect.Headers.Location = new Uri("https://github.com/FinalFactory/HELM/releases/tag/v0.1.1");
+                return redirect;
+            }
+
+            if (url.EndsWith("/releases/download/v0.1.1/SHA256SUMS.txt", StringComparison.Ordinal))
+            {
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(
+                        "2e421866fb8b341e7ffa3b827e144a4613846c9d99916a5c89e1f35891237631  helm-win-x64.zip\n"),
+                };
+            }
+
+            return new HttpResponseMessage(HttpStatusCode.NotFound);
+        });
+        using var http = new HttpClient(handler);
+        var client = new GitHubReleaseClient(httpClient: http);
+
+        var release = await client.GetLatestReleaseAsync(includePrereleases: true, CancellationToken.None);
+
+        Assert.NotNull(release);
+        Assert.Equal("v0.1.1", release.TagName);
+    }
+
+    private sealed class StubHttpHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken cancellationToken) => Task.FromResult(respond(request));
     }
 
     private sealed class FakeReleaseClient(GitHubReleaseInfo? release) : IGitHubReleaseClient

@@ -11,13 +11,16 @@ public sealed class GitHubReleaseClient : IGitHubReleaseClient
 {
     private readonly HttpClient _http;
     private readonly string _apiBase;
+    private readonly string _webBase;
 
     public GitHubReleaseClient(string repository = ReleaseAssetSelector.DefaultRepository, HttpClient? httpClient = null,
-        string? userAgentVersion = null, string apiBase = "https://api.github.com")
+        string? userAgentVersion = null, string apiBase = "https://api.github.com",
+        string webBase = "https://github.com")
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(repository);
         Repository = repository;
         _apiBase = apiBase.TrimEnd('/');
+        _webBase = webBase.TrimEnd('/');
         _http = httpClient ?? CreateDefaultHttpClient(userAgentVersion ?? "0.1.0");
     }
 
@@ -26,6 +29,17 @@ public sealed class GitHubReleaseClient : IGitHubReleaseClient
     public async Task<GitHubReleaseInfo?> GetLatestReleaseAsync(bool includePrereleases,
         CancellationToken cancellationToken)
     {
+        // Stable checks go through github.com's /releases/latest redirect + SHA256SUMS.txt first: no GitHub API
+        // rate limit (unauthenticated api.github.com is capped at 60 requests/hour per IP).
+        if (!includePrereleases)
+        {
+            var viaWeb = await TryGetLatestViaWebAsync(cancellationToken).ConfigureAwait(false);
+            if (viaWeb is not null)
+            {
+                return viaWeb;
+            }
+        }
+
         var url = includePrereleases
             ? $"{_apiBase}/repos/{Repository}/releases?per_page=10"
             : $"{_apiBase}/repos/{Repository}/releases/latest";
@@ -42,12 +56,113 @@ public sealed class GitHubReleaseClient : IGitHubReleaseClient
             return null;
         }
 
+        if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
+        {
+            // Fall back to the zero-rate-limit stable release endpoint when the API quota on this IP is exhausted.
+            if (includePrereleases)
+            {
+                var fallback = await TryGetLatestViaWebAsync(cancellationToken).ConfigureAwait(false);
+                if (fallback is not null)
+                {
+                    return fallback;
+                }
+            }
+
+            throw new HttpRequestException(
+                "GitHub API rate limit reached on this IP; try again in a few minutes.",
+                null, response.StatusCode);
+        }
+
         response.EnsureSuccessStatusCode();
         await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
         using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken)
             .ConfigureAwait(false);
 
         return ParseReleaseResponse(document.RootElement, includePrereleases);
+    }
+
+    /// <summary>
+    /// Resolves the latest stable release via <c>HEAD https://github.com/&lt;repo&gt;/releases/latest</c> (which
+    /// redirects to <c>/releases/tag/&lt;tag&gt;</c>) and reads <c>SHA256SUMS.txt</c> to enumerate the release's
+    /// assets. Avoids <c>api.github.com</c>'s 60 req/hr unauthenticated IP quota.
+    /// </summary>
+    private async Task<GitHubReleaseInfo?> TryGetLatestViaWebAsync(CancellationToken cancellationToken)
+    {
+        var latestUrl = $"{_webBase}/{Repository}/releases/latest";
+        using var headRequest = new HttpRequestMessage(HttpMethod.Head, latestUrl);
+        using var headResponse = await _http.SendAsync(headRequest, HttpCompletionOption.ResponseHeadersRead,
+            cancellationToken).ConfigureAwait(false);
+        if (headResponse.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+
+        var targetUri = headResponse.StatusCode is HttpStatusCode.MovedPermanently or HttpStatusCode.Found or
+            HttpStatusCode.RedirectKeepVerb or HttpStatusCode.PermanentRedirect
+                ? headResponse.Headers.Location
+                : headResponse.RequestMessage?.RequestUri;
+        if (targetUri is not null && !targetUri.IsAbsoluteUri && Uri.TryCreate(new Uri(latestUrl), targetUri, out var resolved))
+        {
+            targetUri = resolved;
+        }
+
+        if (!TryExtractTagFromReleaseUrl(targetUri, out var tag) || !SemanticVersion.TryParse(tag, out var version))
+        {
+            return null;
+        }
+
+        var downloadBase = $"{_webBase}/{Repository}/releases/download/{Uri.EscapeDataString(tag)}";
+        var checksumsUrl = $"{downloadBase}/{ReleaseAssetSelector.ChecksumsAssetName}";
+        using var sumsResponse = await _http.GetAsync(checksumsUrl, HttpCompletionOption.ResponseHeadersRead,
+            cancellationToken).ConfigureAwait(false);
+        if (!sumsResponse.IsSuccessStatusCode)
+        {
+            return null;
+        }
+
+        var checksumsText = await sumsResponse.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+        var entries = ReleaseAssetSelector.ParseChecksumEntries(checksumsText);
+        if (entries.Count == 0)
+        {
+            return null;
+        }
+
+        var assets = new List<ReleaseAsset>(entries.Count + 1);
+        foreach (var (fileName, _) in entries)
+        {
+            assets.Add(new ReleaseAsset(fileName, $"{downloadBase}/{Uri.EscapeDataString(fileName)}", 0));
+        }
+
+        assets.Add(new ReleaseAsset(ReleaseAssetSelector.ChecksumsAssetName, checksumsUrl, 0));
+        var htmlUrl = $"{_webBase}/{Repository}/releases/tag/{Uri.EscapeDataString(tag)}";
+        return new GitHubReleaseInfo(tag, version, tag, htmlUrl, "", version.IsPrerelease, null, assets);
+    }
+
+    /// <summary>Extracts <c>vX.Y.Z</c> from a GitHub release tag URL (<c>…/releases/tag/vX.Y.Z</c>).</summary>
+    public static bool TryExtractTagFromReleaseUrl(Uri? uri, out string tag)
+    {
+        tag = "";
+        if (uri is null)
+        {
+            return false;
+        }
+
+        const string marker = "/releases/tag/";
+        var path = uri.AbsolutePath;
+        var index = path.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+        if (index < 0)
+        {
+            return false;
+        }
+
+        var raw = path[(index + marker.Length)..].Trim('/');
+        if (string.IsNullOrWhiteSpace(raw) || raw.Contains('/'))
+        {
+            return false;
+        }
+
+        tag = Uri.UnescapeDataString(raw);
+        return !string.IsNullOrWhiteSpace(tag);
     }
 
     public async Task<string?> DownloadTextAsync(string url, CancellationToken cancellationToken)

@@ -182,11 +182,31 @@ public static class ReleaseAssetSelector
     /// </summary>
     public static string? ParseChecksumFor(string? checksumsText, string fileName)
     {
-        if (string.IsNullOrWhiteSpace(checksumsText) || string.IsNullOrWhiteSpace(fileName))
+        if (string.IsNullOrWhiteSpace(fileName))
         {
             return null;
         }
 
+        foreach (var (name, hash) in ParseChecksumEntries(checksumsText))
+        {
+            if (string.Equals(name, fileName, StringComparison.OrdinalIgnoreCase))
+            {
+                return hash;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Parses all valid <c>&lt;64-hex&gt;  &lt;filename&gt;</c> entries from a <c>SHA256SUMS.txt</c> file.</summary>
+    public static IReadOnlyList<(string FileName, string Sha256)> ParseChecksumEntries(string? checksumsText)
+    {
+        if (string.IsNullOrWhiteSpace(checksumsText))
+        {
+            return [];
+        }
+
+        var entries = new List<(string FileName, string Sha256)>();
         foreach (var rawLine in checksumsText.Split('\n'))
         {
             var line = rawLine.Trim();
@@ -208,13 +228,13 @@ public static class ReleaseAssetSelector
             }
 
             var name = line[64..].TrimStart(' ', '\t', '*');
-            if (string.Equals(name, fileName, StringComparison.OrdinalIgnoreCase))
+            if (!string.IsNullOrWhiteSpace(name) && !name.Contains('/') && !name.Contains('\\'))
             {
-                return hash.ToLowerInvariant();
+                entries.Add((name, hash.ToLowerInvariant()));
             }
         }
 
-        return null;
+        return entries;
     }
 
     /// <summary>Ensures a download URL uses HTTPS and points to a trusted GitHub host.</summary>

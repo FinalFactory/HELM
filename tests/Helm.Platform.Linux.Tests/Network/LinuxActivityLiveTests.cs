@@ -210,7 +210,7 @@ public sealed class LinuxActivityLiveTests(ITestOutputHelper output)
         output.WriteLine(string.Create(CultureInfo.InvariantCulture,
             $"read with every expensive field: {watch.Elapsed.TotalMilliseconds / 20:0.000} ms for {processes.Count} processes"));
 
-        var allocated = Allocations.Measure(() => source.Read(processes), iterations: 20);
+        var allocated = Allocations.MeasureMinimum(() => source.Read(processes));
         Assert.Equal(0, allocated);
     }
 

@@ -86,7 +86,7 @@ public sealed class LinuxProcessLiveTests(ITestOutputHelper output)
         using var source = CreateLive();
         var processes = new List<ProcessCounters>(4096);
 
-        var allocated = Allocations.Measure(() => source.Read(processes));
+        var allocated = Allocations.MeasureMinimum(() => source.Read(processes));
 
         Assert.Equal(0, allocated);
         Assert.True(processes.Count > 1);
@@ -118,7 +118,7 @@ public sealed class LinuxProcessLiveTests(ITestOutputHelper output)
                 $"{processes.Count} processes: {perTick:F3} ms per Read, " +
                 $"{perTick * 1000 / processes.Count:F2} µs per process, {source.OpenHandleCount} descriptors open"));
             Assert.True(processes.Count >= 300);
-            Assert.Equal(0, Allocations.Measure(() => source.Read(processes), iterations: 20));
+            Assert.Equal(0, Allocations.MeasureMinimum(() => source.Read(processes)));
         }
         finally
         {

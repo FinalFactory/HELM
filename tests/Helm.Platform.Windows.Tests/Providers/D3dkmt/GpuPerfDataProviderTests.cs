@@ -55,9 +55,10 @@ public class GpuPerfDataProviderTests(ITestOutputHelper output)
             }
         }
 
-        if (GpuPerfDataProvider.Probe() is { } probeReason)
+        if (GpuPerfDataProvider.Probe() is not null ||
+            !GpuAdapters.Enumerate().Any(static a => a.IsHardware && a.IdKind == GpuIdKind.Pci))
         {
-            output.WriteLine($"No WDDM 2.4+ adapter perf data on this machine ({probeReason}); skipping temperature assertion.");
+            output.WriteLine("No PCI WDDM 2.4+ adapter perf data on this machine (e.g. Hyper-V VM); skipping temperature assertion.");
             Assert.NotEmpty(harness.Status.Diagnostics);
             return;
         }

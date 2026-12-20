@@ -187,7 +187,7 @@ public sealed class LocalSessionDiagnosisTests : IDisposable
         var settings = FastSettings();
         settings.History.ProcessHistoryMegabytes = 2;
         using var session = Start(settings);
-        Wait.Until(() => File.Exists(_dir.File("process-history.bin")), "process history file");
+        Wait.Until(() => session.IsReady && File.Exists(_dir.File("process-history.bin")), "process history file");
 
         // Fixed-size: the cap rounded down to whole groups.
         Assert.InRange(new FileInfo(_dir.File("process-history.bin")).Length, (2L << 20) - (64 << 10), 2L << 20);

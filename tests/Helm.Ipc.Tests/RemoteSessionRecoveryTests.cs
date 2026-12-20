@@ -59,6 +59,7 @@ public sealed class RemoteSessionRecoveryTests : IDisposable
             Reconnect = reconnect,
             ReconnectDelay = TimeSpan.FromMilliseconds(100),
             TimeProvider = _clock,
+            ConnectTimeout = TimeSpan.FromSeconds(5),
             CallTimeout = TimeSpan.FromSeconds(5),
             ExpectedScope = scope,
         });

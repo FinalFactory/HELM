@@ -54,6 +54,10 @@ public sealed class App : Application
             _window = new MainWindow(viewModel);
             StartupTrace.Attach(_window, _startup.StartupTracePath, frameworkReady, sessionReady);
             desktop.MainWindow = _window;
+            if (_startup.SyncCollector && !_startup.Demo)
+            {
+                SyncOutdatedCollectorsAfterUpdate(viewModel);
+            }
             // Disposed once the app shuts down (closing the window, or a restart through AppRestart), before the
             // lifetime's Exit event: a restarted process then finds the history file released. Dispose is idempotent.
             desktop.ShutdownRequested += (_, _) => _session?.Dispose();
@@ -93,7 +97,7 @@ public sealed class App : Application
                     WaitForSocket(socket, expectRunning, TimeSpan.FromSeconds(expectRunning ? 5 : 3));
                 }
 
-                var freshOptions = startup with { RunMode = AppSession.LoadSettings()?.Collection.RunMode };
+                var freshOptions = startup with { RunMode = AppSession.LoadSettings()?.Collection.RunMode, SyncCollector = false };
                 var nextSession = AppSession.Create(freshOptions);
                 handedToUi = true;
                 Dispatcher.UIThread.Post(() =>
@@ -157,6 +161,48 @@ public sealed class App : Application
                     Interlocked.Exchange(ref _reconnecting, 0);
                 }
             }
+        });
+    }
+
+    private void SyncOutdatedCollectorsAfterUpdate(ViewModels.MainViewModel viewModel)
+    {
+        _ = Task.Run(() =>
+        {
+            var manager = new CollectorServiceManager();
+            if (manager.BundledExecutable is null)
+            {
+                return;
+            }
+
+            CollectorInstallScope? updatedRunningScope = null;
+            foreach (var scope in new[] { CollectorInstallScope.Session, CollectorInstallScope.System })
+            {
+                var status = manager.GetStatus(scope);
+                if (!status.IsInstalled || !status.IsOutdated || !status.CanManage)
+                {
+                    continue;
+                }
+
+                var result = manager.Run(scope, CollectorServiceAction.Update, status.AcceptsChanges);
+                if (result.Succeeded)
+                {
+                    var after = manager.GetStatus(scope);
+                    if (after.IsRunning)
+                    {
+                        updatedRunningScope = scope;
+                    }
+                }
+            }
+
+            Dispatcher.UIThread.Post(() =>
+            {
+                viewModel.RefreshOutdatedCollector();
+                if (updatedRunningScope is { } runningScope &&
+                    _session?.Session.Collector.Kind == CollectorKind.InProcess)
+                {
+                    ReconnectSession(null, runningScope, expectRunning: true);
+                }
+            });
         });
     }
 

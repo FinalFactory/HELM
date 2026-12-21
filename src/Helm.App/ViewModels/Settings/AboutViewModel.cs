@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Helm.App.Formatting;
 using Helm.App.Updates;
 using Helm.Core.Sensors;
+using Helm.Ipc.CollectorService;
 using Helm.Runtime;
 
 namespace Helm.App.ViewModels.Settings;
@@ -27,14 +28,15 @@ public sealed partial class AboutViewModel : ObservableObject
     /// <param name="post">Marshals async update callbacks to the UI thread.</param>
     /// <param name="initialUpdateResult">Result of an optional startup check, if already completed.</param>
     public AboutViewModel(IHelmSession session, Func<string>? loadNotices = null, IAppUpdater? updater = null,
-        Action<Action>? post = null, UpdateCheckResult? initialUpdateResult = null)
+        Action<Action>? post = null, UpdateCheckResult? initialUpdateResult = null,
+        ICollectorServiceManager? serviceManager = null, Action<Action>? background = null)
     {
         ArgumentNullException.ThrowIfNull(session);
         _session = session;
         _loadNotices = loadNotices ?? LoadNoticesFile;
         Version = AppVersion();
         Updates = new UpdatesViewModel(session, updater ?? new AppUpdater(), Version, post,
-            initialResult: initialUpdateResult);
+            initialResult: initialUpdateResult, serviceManager: serviceManager, background: background);
         var host = session.Host;
         Platform = host is null
             ? session.PlatformName
@@ -112,6 +114,7 @@ public sealed partial class AboutViewModel : ObservableObject
             : SensorFormatter.NotAvailable;
         Diagnostics = _session.Diagnostics;
         Updates.SyncSettings();
+        Updates.RefreshCollectorStatus();
     }
 
     [RelayCommand]

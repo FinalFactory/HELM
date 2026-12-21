@@ -63,6 +63,9 @@ public sealed partial class CollectorServicePanelViewModel : ObservableObject
     /// <summary>Scope currently targeted by the action buttons (null when WithUi and nothing is installed).</summary>
     public CollectorInstallScope? ActiveScope { get; private set; }
 
+    /// <summary>Raised after a service action completes so status bar / About views can refresh outdated badges.</summary>
+    public event Action? StatusChanged;
+
     [ObservableProperty]
     public partial string Heading { get; private set; } = "BACKGROUND COLLECTOR";
 
@@ -320,6 +323,7 @@ public sealed partial class CollectorServicePanelViewModel : ObservableObject
                 SessionStatus = sessionStatus;
                 SystemStatus = systemStatus;
                 ActionFailed = !result.Succeeded && !result.Cancelled;
+                StatusChanged?.Invoke();
 
                 if (result.Succeeded && action == CollectorServiceAction.Install)
                 {

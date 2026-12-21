@@ -66,6 +66,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly TimeProvider _time;
     private readonly ITimer _staleCheck;
     private readonly IAppUpdater _updater;
+    private readonly ICollectorServiceManager _serviceManager;
     private readonly Action<string?, CollectorInstallScope?, bool>? _reconnectSession;
     private CancellationTokenSource? _updateCheckCts;
     private UpdateCheckResult? _startupUpdateResult;
@@ -93,7 +94,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public MainViewModel(IHelmSession session, Action<Action>? post = null, AppRestart? restart = null,
         Func<TimeSpan, Action, IDisposable>? schedule = null, string? collectorNote = null,
         Action<Action>? background = null, TimeProvider? time = null, IAppUpdater? updater = null,
-        Action<string?, CollectorInstallScope?, bool>? reconnectSession = null)
+        Action<string?, CollectorInstallScope?, bool>? reconnectSession = null,
+        ICollectorServiceManager? serviceManager = null)
     {
         ArgumentNullException.ThrowIfNull(session);
         _session = session;
@@ -103,6 +105,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _background = background;
         _restart = restart ?? AppRestart.ForCurrentProcess();
         _updater = updater ?? new AppUpdater();
+        _serviceManager = serviceManager ?? (session.Collector.Kind == CollectorKind.Demo
+            ? new CollectorServicePanelViewModel.DemoServiceManager()
+            : new CollectorServiceManager());
         _reconnectSession = reconnectSession;
 
         NavItemViewModel Item(string key, string title) => new(key, title, Navigate);
@@ -141,6 +146,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         UpdateStatus();
         UpdateDisplay();
         StartOptionalUpdateCheck();
+        StartCollectorOutdatedCheck();
     }
 
     public IReadOnlyList<NavGroupViewModel> Groups { get; }
@@ -191,6 +197,19 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public bool HasUpdateAvailable => !string.IsNullOrWhiteSpace(UpdateAvailableTag);
 
     public string UpdateIndicatorText => UpdateAvailableTag is null ? "" : "update " + UpdateAvailableTag;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCollectorUpdate), nameof(CollectorUpdateText))]
+    public partial CollectorInstallScope? OutdatedCollectorScope { get; private set; }
+
+    public bool HasCollectorUpdate => OutdatedCollectorScope is not null;
+
+    public string CollectorUpdateText => OutdatedCollectorScope switch
+    {
+        CollectorInstallScope.System => "update service",
+        CollectorInstallScope.Session => "update autostart",
+        _ => "",
+    };
 
     /// <summary>All providers are sampling without errors.</summary>
     [ObservableProperty]
@@ -250,9 +269,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             // Settings restarts the app ("Restart and apply") through the shell's restart service.
             if (key == "settings")
             {
-                var settingsPage = new SettingsPageViewModel(_session, _post, _restart, background: _background,
-                    updater: _updater, initialUpdateResult: _startupUpdateResult, reconnectSession: _reconnectSession);
+                var settingsPage = new SettingsPageViewModel(_session, _post, _restart, serviceManager: _serviceManager,
+                    background: _background, updater: _updater, initialUpdateResult: _startupUpdateResult,
+                    reconnectSession: _reconnectSession);
                 settingsPage.About.Updates.UpdateAvailableChanged += tag => UpdateAvailableTag = tag;
+                settingsPage.About.Updates.OutdatedCollectorChanged += scope => OutdatedCollectorScope = scope;
                 page = settingsPage;
             }
             else
@@ -521,6 +542,49 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         {
             settings.SelectSection("about");
         }
+    }
+
+    internal void RefreshOutdatedCollector()
+    {
+        if (_pages.TryGetValue("settings", out var p) && p is SettingsPageViewModel settings)
+        {
+            settings.CollectorService.Refresh();
+            settings.About.Updates.RefreshCollectorStatus();
+            return;
+        }
+
+        StartCollectorOutdatedCheck();
+    }
+
+    private void StartCollectorOutdatedCheck()
+    {
+        if (_session.Collector.Kind == CollectorKind.Demo || _serviceManager.BundledExecutable is null)
+        {
+            OutdatedCollectorScope = null;
+            return;
+        }
+
+        var post = _post ?? (action => Avalonia.Threading.Dispatcher.UIThread.Post(action));
+        var run = _background ?? (action => Task.Run(action));
+        run(() =>
+        {
+            CollectorInstallScope? outdated = null;
+            var system = _serviceManager.GetStatus(CollectorInstallScope.System);
+            if (system.IsInstalled && system.IsOutdated && system.CanManage)
+            {
+                outdated = CollectorInstallScope.System;
+            }
+            else
+            {
+                var session = _serviceManager.GetStatus(CollectorInstallScope.Session);
+                if (session.IsInstalled && session.IsOutdated && session.CanManage)
+                {
+                    outdated = CollectorInstallScope.Session;
+                }
+            }
+
+            post(() => OutdatedCollectorScope = outdated);
+        });
     }
 
     private void StartOptionalUpdateCheck()

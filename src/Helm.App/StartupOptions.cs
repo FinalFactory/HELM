@@ -67,6 +67,12 @@ internal sealed record StartupOptions(bool Demo, string? StartupTracePath)
     /// <summary>The run mode from the settings file, read once at start; null reads it when the session is created.</summary>
     public RunMode? RunMode { get; init; }
 
+    /// <summary>
+    /// Internal flag passed when relaunching after a self-update: automatically updates any installed background
+    /// collector service or login autostart whose binary is older than this build.
+    /// </summary>
+    public bool SyncCollector { get; init; }
+
     /// <summary>Arguments this version does not know, reported instead of silently ignored.</summary>
     public IReadOnlyList<string> Unknown { get; init; } = [];
 
@@ -115,6 +121,9 @@ internal sealed record StartupOptions(bool Demo, string? StartupTracePath)
                     break;
                 case "--socket" when i + 1 < args.Count:
                     options = options with { SocketPath = Path.GetFullPath(args[++i]) };
+                    break;
+                case "--sync-collector":
+                    options = options with { SyncCollector = true };
                     break;
                 default:
                     unknown.Add(args[i]);

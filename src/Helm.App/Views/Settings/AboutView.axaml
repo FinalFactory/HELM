@@ -88,6 +88,30 @@
                 Command="{Binding OpenReleaseCommand}" IsVisible="{Binding ShowOpenRelease}" />
       </StackPanel>
 
+      <!-- Shown only when an installed background collector is older than this HELM build. -->
+      <Border x:Name="OutdatedCollectorBanner" Padding="14,12" Background="{StaticResource Helm.Brush.Bg.Base}"
+              BorderBrush="{StaticResource Helm.Brush.Line}" BorderThickness="1"
+              CornerRadius="{StaticResource Helm.Radius}" IsVisible="{Binding HasOutdatedCollector}">
+        <StackPanel Spacing="8">
+          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <TextBlock Classes="micro" Text="BACKGROUND COLLECTOR" VerticalAlignment="Center" />
+            <Border Classes="chip warn">
+              <TextBlock Text="UPDATE AVAILABLE" />
+            </Border>
+          </StackPanel>
+          <TextBlock Classes="secondary" FontSize="{StaticResource Helm.FontSize.Small}"
+                     Text="{Binding OutdatedCollectorText}" TextWrapping="Wrap" />
+          <Button x:Name="UpdateCollectorFromAboutButton" Classes="action primary" HorizontalAlignment="Left"
+                  Content="{Binding UpdateCollectorButtonText}" Command="{Binding UpdateCollectorCommand}"
+                  IsEnabled="{Binding CanUpdateCollector}" />
+        </StackPanel>
+      </Border>
+
+      <TextBlock x:Name="CollectorUpdateMessageText" FontSize="{StaticResource Helm.FontSize.Small}"
+                 Text="{Binding CollectorUpdateMessage}" IsVisible="{Binding HasCollectorUpdateMessage}"
+                 Classes.crit="{Binding CollectorUpdateFailed}" Classes.secondary="{Binding !CollectorUpdateFailed}"
+                 TextWrapping="Wrap" />
+
       <Border Classes="row">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
           <StackPanel Spacing="2" VerticalAlignment="Center">

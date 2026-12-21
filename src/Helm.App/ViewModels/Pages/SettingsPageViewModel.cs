@@ -65,7 +65,10 @@ public sealed partial class SettingsPageViewModel : PageViewModel
             () => Draft.Edited.Collection.RunMode, ApplyInstalledRunMode, appRestart, post, background, reconnectSession);
         CollectionSection = new CollectionSectionViewModel(Collection, CollectorService);
         Modules = new ModulesViewModel(session, target);
-        About = new AboutViewModel(session, loadNotices, updater, post, initialUpdateResult);
+        About = new AboutViewModel(session, loadNotices, updater, post, initialUpdateResult,
+            resolvedServiceManager, background);
+        About.Updates.CollectorUpdated += CollectorService.Refresh;
+        CollectorService.StatusChanged += About.Updates.RefreshCollectorStatus;
 
         SettingsSectionViewModel Section(string key, string title, string description, object content,
             PendingChangesViewModel? changes, Func<int> count) =>
@@ -257,6 +260,8 @@ public sealed partial class SettingsPageViewModel : PageViewModel
             _session.AlertChanged -= OnAlertChanged;
             Draft.Changed -= RefreshCounts;
             Modules.Changed -= RefreshCounts;
+            About.Updates.CollectorUpdated -= CollectorService.Refresh;
+            CollectorService.StatusChanged -= About.Updates.RefreshCollectorStatus;
             CollectorService.MarkDisposed();
             About.Updates.Dispose();
         }

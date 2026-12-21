@@ -272,13 +272,13 @@ public sealed class AppUpdater : IAppUpdater
         File.Move(stagedBeside, appImagePath, overwrite: true);
         TryDeleteDirectory(stagingRoot);
 
-        var args = CurrentAppArguments();
+        var args = BuildRelaunchArguments(CurrentAppArguments());
         if (!_shutdownAndLaunch(() => LaunchExecutable(appImagePath, args)))
         {
             return new UpdateInstallResult(true, "AppImage updated. Close and reopen HELM to run the new version.");
         }
 
-        return new UpdateInstallResult(true, "AppImage updated. Restarting HELM…", Restarting: true);
+        return new UpdateInstallResult(true, "AppImage updated. Restarting HELM (any installed collector will update next)…", Restarting: true);
     }
 
     private UpdateInstallResult ApplyWindowsZip(string zipPath, string stagingRoot)
@@ -298,7 +298,7 @@ public sealed class AppUpdater : IAppUpdater
         var targetExe = Path.Combine(installDir, "helm.exe");
         var needsElevation = !IsDirectoryWritable(installDir) && !Environment.IsPrivilegedProcess;
         var scriptPath = Path.Combine(stagingRoot, "apply-update.ps1");
-        var relaunchArgs = CurrentAppArguments();
+        var relaunchArgs = BuildRelaunchArguments(CurrentAppArguments());
 
         File.WriteAllText(scriptPath, BuildWindowsSwapScript(Environment.ProcessId, extractDir, installDir,
             targetExe, stagingRoot, relaunchArgs), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
@@ -328,7 +328,7 @@ public sealed class AppUpdater : IAppUpdater
         }
 
         _shutdownAndLaunch(static () => { });
-        return new UpdateInstallResult(true, "Installing update and restarting HELM…", Restarting: true);
+        return new UpdateInstallResult(true, "Installing update and restarting HELM (any installed collector will update next)…", Restarting: true);
     }
 
     private UpdateInstallResult ApplyUnixTarball(string tarGzPath, string stagingRoot)
@@ -366,7 +366,7 @@ public sealed class AppUpdater : IAppUpdater
 
         var targetExe = Path.Combine(installDir, "helm");
         var scriptPath = Path.Combine(stagingRoot, "apply-update.sh");
-        var relaunchArgs = CurrentAppArguments();
+        var relaunchArgs = BuildRelaunchArguments(CurrentAppArguments());
 
         File.WriteAllText(scriptPath, BuildUnixSwapScript(Environment.ProcessId, extractDir, installDir,
             targetExe, stagingRoot, relaunchArgs), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
@@ -385,7 +385,7 @@ public sealed class AppUpdater : IAppUpdater
         }
 
         _shutdownAndLaunch(static () => { });
-        return new UpdateInstallResult(true, "Installing update and restarting HELM…", Restarting: true);
+        return new UpdateInstallResult(true, "Installing update and restarting HELM (any installed collector will update next)…", Restarting: true);
     }
 
     private static string BuildWindowsSwapScript(int pid, string stageDir, string installDir, string targetExe,
@@ -446,6 +446,22 @@ public sealed class AppUpdater : IAppUpdater
         Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { Args: { } args }
             ? args
             : [.. Environment.GetCommandLineArgs().Skip(1)];
+
+    /// <summary>Appends <c>--sync-collector</c> once so the relaunched build updates any installed background collector.</summary>
+    internal static string[] BuildRelaunchArguments(IReadOnlyList<string> currentArgs)
+    {
+        var result = new List<string>(currentArgs.Count + 1);
+        foreach (var arg in currentArgs)
+        {
+            if (!string.Equals(arg, "--sync-collector", StringComparison.OrdinalIgnoreCase))
+            {
+                result.Add(arg);
+            }
+        }
+
+        result.Add("--sync-collector");
+        return [.. result];
+    }
 
     private static bool IsDirectoryWritable(string directory)
     {

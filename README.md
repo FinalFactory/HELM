@@ -106,7 +106,7 @@ HELM never phones home by default. In **Settings → About**, you can:
 - click **Check for updates** on demand, or
 - opt in to **Check for updates on startup** (and optionally include pre-releases).
 
-When a newer version is available on [GitHub Releases](https://github.com/FinalFactory/HELM/releases), HELM downloads the platform artifact (`helm-win-x64.zip`, `HELM-x86_64.AppImage`, `helm-linux-x64.tar.gz`, or `helm-osx-arm64.tar.gz`), verifies its SHA-256 against `SHA256SUMS.txt`, replaces the installation atomically, and relaunches. If you run the background collector service, *Settings → Collection* will then offer one-click **Update service** to match the new binary.
+When a newer version is available on [GitHub Releases](https://github.com/FinalFactory/HELM/releases), HELM downloads the platform artifact (`helm-win-x64.zip`, `HELM-x86_64.AppImage`, `helm-linux-x64.tar.gz`, or `helm-osx-arm64.tar.gz`), verifies its SHA-256 against `SHA256SUMS.txt`, replaces the installation atomically, and relaunches — automatically updating any installed background collector service or login autostart right after restart (and surfacing an `update service` indicator in the status bar and *Settings → About* if a collector is ever behind).
 
 ## Troubleshooting
 

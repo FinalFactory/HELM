@@ -7,6 +7,7 @@ using System.Text.Json;
 using Helm.App.Tests.Shell;
 using Helm.App.Updates;
 using Helm.App.ViewModels.Settings;
+using Helm.Ipc.CollectorService;
 
 namespace Helm.App.Tests.Updates;
 
@@ -317,6 +318,71 @@ public sealed class UpdaterTests
 
         Assert.NotNull(release);
         Assert.Equal("v0.1.1", release.TagName);
+    }
+
+    [Fact]
+    public void Relaunch_arguments_include_sync_collector_once_and_startup_options_parses_it()
+    {
+        var args = AppUpdater.BuildRelaunchArguments(["--page", "settings", "--sync-collector"]);
+        Assert.Equal(["--page", "settings", "--sync-collector"], args);
+
+        var parsed = StartupOptions.Parse(args, null);
+        Assert.True(parsed.SyncCollector);
+        Assert.Equal("settings", parsed.StartPage);
+        Assert.Empty(parsed.Unknown);
+    }
+
+    [Fact]
+    public void Updates_panel_surfaces_outdated_collector_and_updates_it_directly()
+    {
+        using var session = new RecordingSession();
+        var release = new GitHubReleaseInfo("v0.2.0", new SemanticVersion(0, 2, 0), "v0.2.0",
+            "https://github.com/FinalFactory/HELM/releases/tag/v0.2.0", "", false, null,
+            [new ReleaseAsset("helm-win-x64.zip", "https://github.com/FinalFactory/HELM/releases/download/v0.2.0/helm-win-x64.zip", 1024)]);
+        var serviceManager = new FakeOutdatedServiceManager();
+        using var vm = new UpdatesViewModel(session, new FakeAppUpdater(release), "0.1.1",
+            post: TestData.Inline, openUrl: _ => { }, serviceManager: serviceManager, background: TestData.Inline);
+
+        CollectorInstallScope? lastScope = CollectorInstallScope.System;
+        var collectorUpdatedCount = 0;
+        vm.OutdatedCollectorChanged += s => lastScope = s;
+        vm.CollectorUpdated += () => collectorUpdatedCount++;
+
+        Assert.True(vm.HasOutdatedCollector);
+        Assert.Equal("Update system service", vm.UpdateCollectorButtonText);
+
+        vm.UpdateCollectorCommand.Execute(null);
+
+        Assert.Equal(1, serviceManager.UpdateCalls);
+        Assert.False(vm.HasOutdatedCollector);
+        Assert.Null(lastScope);
+        Assert.Equal(1, collectorUpdatedCount);
+        Assert.False(vm.CollectorUpdateFailed);
+    }
+
+    private sealed class FakeOutdatedServiceManager : ICollectorServiceManager
+    {
+        public bool Outdated { get; set; } = true;
+        public int UpdateCalls { get; private set; }
+        public string? BundledExecutable => @"C:\apps\helm\helm-collector.exe";
+
+        public CollectorInstallStatus GetStatus(CollectorInstallScope scope) => scope == CollectorInstallScope.System
+            ? new(scope, IsInstalled: true, IsRunning: true, IsOutdated: Outdated, AcceptsChanges: true,
+                InstalledPath: @"C:\Program Files\HELM\helm-collector.exe", Detail: Outdated ? "Update available" : "Running")
+            : new(scope, IsInstalled: false, IsRunning: false, IsOutdated: false, AcceptsChanges: true,
+                InstalledPath: null, Detail: "Not installed.");
+
+        public CollectorActionResult Run(CollectorInstallScope scope, CollectorServiceAction action, bool acceptChanges = true)
+        {
+            if (scope == CollectorInstallScope.System && action == CollectorServiceAction.Update)
+            {
+                UpdateCalls++;
+                Outdated = false;
+                return new(true, "System service updated and restarted.");
+            }
+
+            return new(false, "Unexpected call.");
+        }
     }
 
     private sealed class StubHttpHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler

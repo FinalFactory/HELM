@@ -149,6 +149,13 @@
               <TextBlock Classes="mono accent" FontSize="{StaticResource Helm.FontSize.Micro}"
                          Text="{Binding UpdateIndicatorText}" VerticalAlignment="Center" />
             </Button>
+            <!-- Quiet collector-update indicator: shown only when an installed background collector is older than this HELM build. -->
+            <Button x:Name="CollectorUpdateIndicator" Classes="flat" Command="{Binding OpenUpdatesCommand}"
+                    IsVisible="{Binding HasCollectorUpdate}"
+                    ToolTip.Tip="The installed background collector is older than this HELM build (click to update in Settings → About)">
+              <TextBlock Classes="mono warn" FontSize="{StaticResource Helm.FontSize.Micro}"
+                         Text="{Binding CollectorUpdateText}" VerticalAlignment="Center" />
+            </Button>
             <!-- Alerts: quiet text when none fire, the warning colour and a count while some do. -->
             <Button x:Name="AlertsIndicator" Classes="flat" Command="{Binding Alerts.ToggleListCommand}"
                     AutomationProperties.Name="{Binding Alerts.IndicatorText, StringFormat='Alerts: {0}'}"

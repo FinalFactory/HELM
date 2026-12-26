@@ -83,6 +83,7 @@ public sealed partial class OverviewViewModel : PageViewModel, ITimeAxisMode, IO
         session.ProcessesUpdated += _processes.Request;
         session.SettingsChanged += _settings.Request;
         session.IncidentRecorded += OnIncidentRecorded;
+        Processes.SelectionChanged += OnProcessSelectionChanged;
         UpdateMarkers();
 
         UpdateValues();
@@ -185,6 +186,17 @@ public sealed partial class OverviewViewModel : PageViewModel, ITimeAxisMode, IO
     /// <summary>Raised with the incident whose marker was clicked.</summary>
     public event Action<Guid>? IncidentRequested;
 
+    /// <summary>Raised with the PID of a process the user asked to open on the Processes page.</summary>
+    public event Action<int>? ProcessRequested;
+
+    /// <summary>Whether a process is currently selected in the Overview's process list.</summary>
+    [ObservableProperty]
+    public partial bool HasSelectedProcess { get; private set; }
+
+    /// <summary>Short summary of the selected process ("Firefox ×12 · PID 5302") for the jump bar.</summary>
+    [ObservableProperty]
+    public partial string SelectedProcessSummary { get; private set; } = "";
+
     public Color CpuColor => Palette.Cpu;
 
     /// <summary>The CPU card's colour dot.</summary>
@@ -245,6 +257,36 @@ public sealed partial class OverviewViewModel : PageViewModel, ITimeAxisMode, IO
 
     [RelayCommand]
     private void OpenIncident(Guid id) => IncidentRequested?.Invoke(id);
+
+    /// <summary>Jumps to the Processes page with the selected process revealed and its details open.</summary>
+    [RelayCommand]
+    private void OpenSelectedProcess() => OpenProcess(Processes.SelectedRow);
+
+    /// <summary>Jumps to the Processes page for <paramref name="row"/> (double-click or Enter in the process list).</summary>
+    [RelayCommand]
+    private void OpenProcess(ProcessRowViewModel? row)
+    {
+        if (row is not null)
+        {
+            ProcessRequested?.Invoke(row.ProcessId);
+        }
+    }
+
+    private void OnProcessSelectionChanged()
+    {
+        if (Processes.SelectedRow is { } row)
+        {
+            HasSelectedProcess = true;
+            var count = row.CountText.Length > 0 ? " " + row.CountText : "";
+            SelectedProcessSummary = string.Create(CultureInfo.InvariantCulture,
+                $"{row.Name}{count}{Separator}PID {row.ProcessId}");
+        }
+        else
+        {
+            HasSelectedProcess = false;
+            SelectedProcessSummary = "";
+        }
+    }
 
     partial void OnIsLogarithmicChanged(bool value) => Axis = CreateAxis();
 
@@ -419,7 +461,14 @@ public sealed partial class OverviewViewModel : PageViewModel, ITimeAxisMode, IO
         _session.ProcessesVisible = true;
     }
 
-    private void UpdateProcesses() => Processes.Update(_session.Processes);
+    private void UpdateProcesses()
+    {
+        Processes.Update(_session.Processes);
+        if (HasSelectedProcess)
+        {
+            OnProcessSelectionChanged();
+        }
+    }
 
     private void UpdateValues()
     {
@@ -583,6 +632,7 @@ public sealed partial class OverviewViewModel : PageViewModel, ITimeAxisMode, IO
             _session.ProcessesUpdated -= _processes.Request;
             _session.SettingsChanged -= _settings.Request;
             _session.IncidentRecorded -= OnIncidentRecorded;
+            Processes.SelectionChanged -= OnProcessSelectionChanged;
         }
 
         base.Dispose(disposing);

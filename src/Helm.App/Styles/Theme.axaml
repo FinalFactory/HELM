@@ -213,13 +213,13 @@
     <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Raised}" />
   </Style>
   <Style Selector="ListBox.table ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Raised}" />
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Pressed}" />
   </Style>
   <Style Selector="ListBox.table ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Raised}" />
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Pressed}" />
   </Style>
   <Style Selector="ListBox.table ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Raised}" />
+    <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Pressed}" />
   </Style>
   <Style Selector="ListBox.table ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{StaticResource Helm.Brush.Bg.Raised}" />

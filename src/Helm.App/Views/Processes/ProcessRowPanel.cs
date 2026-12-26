@@ -135,6 +135,12 @@ public sealed class ProcessRowPanel : ProcessColumnsPanel
         using var measure = PerfCounters.Start(PerfCounter.InlineBarRender);
         var palette = _palette ??= CellPalette.From(this);
         var height = Bounds.Height;
+        if (row.ShowMilestoneRail && row.Milestone.HasLabel && !row.Milestone.IsTop)
+        {
+            // Subtle band divider spanning the row when a sorted value-threshold milestone crosses.
+            context.FillRectangle(palette.BandLine, new Rect(0, 0, Bounds.Width, 1));
+        }
+
         var lineHeight = palette.LineHeight;
         foreach (var column in CurrentLayout.Columns)
         {
@@ -324,6 +330,10 @@ public sealed class ProcessRowPanel : ProcessColumnsPanel
             Layout = row.Layout;
             _layer.InvalidateVisual();
         }
+        else if (e.PropertyName is nameof(ProcessRowViewModel.Milestone) or nameof(ProcessRowViewModel.ShowMilestoneRail))
+        {
+            _layer.InvalidateVisual();
+        }
     }
 
     private static void DrawTrend(DrawingContext context, CellPalette palette, ProcessCellEmphasis emphasis, double right,
@@ -417,6 +427,7 @@ public sealed class ProcessRowPanel : ProcessColumnsPanel
             Secondary = Brush(owner, "Helm.Brush.Text.Secondary", 0xFF9AA6B8);
             Muted = Brush(owner, "Helm.Brush.Text.Muted", 0xFF7C8798);
             Track = Brush(owner, "Helm.Brush.Line.Faint", 0xFF1A202A);
+            BandLine = Brush(owner, "Helm.Brush.Line", 0xFF222A36);
             Warn = Brush(owner, "Helm.Brush.State.Warn", 0xFFF2B45A);
             Ok = Brush(owner, "Helm.Brush.State.Ok", 0xFF5FD39A);
             Cpu = Brush(owner, "Helm.Brush.Metric.Cpu", 0xFF4FD1E0);
@@ -447,6 +458,7 @@ public sealed class ProcessRowPanel : ProcessColumnsPanel
         public IBrush Secondary { get; }
         public IBrush Muted { get; }
         public IBrush Track { get; }
+        public IBrush BandLine { get; }
         public IBrush Warn { get; }
         public IBrush Ok { get; }
         public IBrush Cpu { get; }

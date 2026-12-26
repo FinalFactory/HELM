@@ -411,12 +411,17 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         return commands;
     }
 
-    /// <summary>Connects what a page asks of the shell: opening an incident, showing a moment in History.</summary>
+    /// <summary>Connects what a page asks of the shell: opening an incident, a process, or a moment in History.</summary>
     private void Wire(PageViewModel page)
     {
         if (page is IOpensIncidents opens)
         {
             opens.IncidentRequested += ShowIncident;
+        }
+
+        if (page is OverviewViewModel overview)
+        {
+            overview.ProcessRequested += ShowProcess;
         }
 
         if (page is IncidentsPageViewModel incidents)

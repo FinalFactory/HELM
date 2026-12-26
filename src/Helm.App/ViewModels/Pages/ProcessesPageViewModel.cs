@@ -46,6 +46,7 @@ public sealed partial class ProcessesPageViewModel : PageViewModel
         Table = new ProcessTableViewModel
         {
             AllowExpand = true,
+            ShowMilestones = true,
             Layout = ProcessColumnLayout.FromKeys(_display.ProcessColumns),
             Mode = _display.GroupProcesses ? ProcessListMode.Grouped : ProcessListMode.Flat,
             Formatter = ValueFormatter.From(_display),

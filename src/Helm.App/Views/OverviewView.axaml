@@ -86,7 +86,22 @@
     </Grid>
 
     <Border Grid.Column="1" Classes="panel">
-      <views:ProcessTable x:Name="ProcessPanel" DataContext="{Binding Processes}" />
+      <DockPanel>
+        <Border x:Name="OpenProcessBar" DockPanel.Dock="Bottom" IsVisible="{Binding HasSelectedProcess}"
+                Background="{StaticResource Helm.Brush.Bg.Raised}" BorderBrush="{StaticResource Helm.Brush.Line}"
+                BorderThickness="0,1,0,0" Padding="14,8">
+          <DockPanel LastChildFill="True">
+            <Button x:Name="OpenInProcessesButton" DockPanel.Dock="Right" Classes="flat outline" Margin="10,0,0,0"
+                    Content="Open in Processes" Command="{Binding OpenSelectedProcessCommand}"
+                    ToolTip.Tip="Jump to this process on the Processes page (or double-click / press Enter)" />
+            <TextBlock x:Name="SelectedProcessText" Classes="mono secondary"
+                       FontSize="{StaticResource Helm.FontSize.Small}" Text="{Binding SelectedProcessSummary}"
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+          </DockPanel>
+        </Border>
+        <views:ProcessTable x:Name="ProcessPanel" DataContext="{Binding Processes}"
+                            RowActivatedCommand="{Binding $parent[views:OverviewView].((vm:OverviewViewModel)DataContext).OpenProcessCommand}" />
+      </DockPanel>
     </Border>
   </Grid>
 </UserControl>

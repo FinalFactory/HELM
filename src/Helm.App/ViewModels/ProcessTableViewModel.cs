@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Helm.App.Diagnostics;
 using Helm.App.Formatting;
+using Helm.App.ViewModels.Processes;
 using Helm.Core.Processes;
 using Helm.Core.Sensors;
 
@@ -208,14 +209,17 @@ public sealed class ProcessColumnHeaders
 
 /// <summary>What all rows of one rebuild share: formatter, available fields, layout, bar scales, package power.</summary>
 internal sealed class ProcessRowContext(ProcessTableViewModel table, ValueFormatter formatter, ProcessFields fields,
-    ProcessColumnLayout layout, bool showExpanders, double[] maxima, double packagePowerWatts, ulong active,
-    DateTimeOffset now)
+    ProcessColumnLayout layout, bool showExpanders, bool sumSubtrees, bool showMilestoneRail, ProcessColumn sortColumn,
+    double[] maxima, double packagePowerWatts, ulong active, DateTimeOffset now)
 {
     public ProcessTableViewModel Table { get; } = table;
     public ValueFormatter Formatter { get; } = formatter;
     public ProcessFields Fields { get; } = fields;
     public ProcessColumnLayout Layout { get; } = layout;
     public bool ShowExpanders { get; } = showExpanders;
+    public bool SumSubtrees { get; } = sumSubtrees;
+    public bool ShowMilestoneRail { get; } = showMilestoneRail;
+    public ProcessColumn SortColumn { get; } = sortColumn;
 
     /// <summary>Largest value per bar column over the top-level rows (bars are relative to the busiest row).</summary>
     public double[] Maxima { get; } = maxima;
@@ -241,7 +245,7 @@ internal sealed class ProcessRowContext(ProcessTableViewModel table, ValueFormat
 
 /// <summary>A row of one rebuild before it is loaded into a row object.</summary>
 internal readonly record struct ProcessRowSpec(ProcessAggregate Entry, int Depth, bool IsGroup, bool IsExpandable,
-    bool IsExpanded, ProcessStatus Status);
+    bool IsExpanded, ProcessStatus Status, ProcessMilestone Milestone = default);
 
 /// <summary>What a row is, independent of its values: an application group or one process (pid + start time).</summary>
 internal readonly record struct ProcessRowIdentity(bool IsGroup, string? GroupKey, int ProcessId, long StartTimeTicks)
@@ -280,6 +284,9 @@ public sealed class ProcessRowViewModel : INotifyPropertyChanged
     private static readonly PropertyChangedEventArgs IsExpandedArgs = new(nameof(IsExpanded));
     private static readonly PropertyChangedEventArgs ShowExpanderArgs = new(nameof(ShowExpanderSlot));
     private static readonly PropertyChangedEventArgs LayoutArgs = new(nameof(Layout));
+    private static readonly PropertyChangedEventArgs ShowMilestoneRailArgs = new(nameof(ShowMilestoneRail));
+    private static readonly PropertyChangedEventArgs MilestoneArgs = new(nameof(Milestone));
+    private static readonly PropertyChangedEventArgs IsSubtreeSumArgs = new(nameof(IsSubtreeSum));
 
     private static readonly PropertyChangedEventArgs[] StatusArgs =
         [new(nameof(Status)), new(nameof(IsNew)), new(nameof(IsHot)), new(nameof(HasStatus))];
@@ -335,6 +342,22 @@ public sealed class ProcessRowViewModel : INotifyPropertyChanged
 
     /// <summary>Whether the table shows an expander column (tree mode, or groups that expand).</summary>
     public bool ShowExpanderSlot => _context.ShowExpanders;
+
+    /// <summary>Whether this tree row's additive columns are rolled up across itself and its descendants.</summary>
+    public bool IsSubtreeSum => _context.SumSubtrees && !IsGroup && Count > 1;
+
+    /// <summary>Whether the table shows the left-side value-threshold milestone rail.</summary>
+    public bool ShowMilestoneRail => _context.ShowMilestoneRail;
+
+    /// <summary>Value-threshold milestone at the top edge of this row, or <see cref="ProcessMilestone.None"/>.</summary>
+    public ProcessMilestone Milestone { get; private set; }
+
+    /// <summary>Metric colour of the sorted column for the milestone tick, or <see cref="ProcessCellBar.None"/>.</summary>
+    public ProcessCellBar MilestoneBar => ProcessColumns.Spec(_context.SortColumn).Bar;
+
+    /// <summary>Tooltip describing the milestone band on this row, or null when the row has no milestone.</summary>
+    public string? MilestoneToolTip() =>
+        ProcessMilestones.FormatToolTip(_context.SortColumn, _context.Formatter.NetworkUnit, Milestone);
 
     public Thickness Indent => new(Math.Min(Depth, MaxIndentLevels) * IndentPerLevel, 0, 0, 0);
 
@@ -475,8 +498,18 @@ public sealed class ProcessRowViewModel : INotifyPropertyChanged
             case ProcessColumn.MemoryTrend when _context.Has(ProcessFields.PrivateBytes):
                 return ProcessColumns.TrendToolTip(_trend, _context.Formatter);
             case ProcessColumn.Power when _context.Has(ProcessFields.CpuTime):
-                return ProcessColumns.PowerToolTip(_values[(int)ProcessColumn.Cpu], _context.PackagePowerWatts,
+            {
+                var powerTip = ProcessColumns.PowerToolTip(_values[(int)ProcessColumn.Cpu], _context.PackagePowerWatts,
                     _context.Formatter);
+                return IsSubtreeSum && double.IsFinite(_values[i])
+                    ? SubtreeToolTip(column, i) + "\n" + powerTip
+                    : powerTip;
+            }
+        }
+
+        if (IsSubtreeSum && spec.Aggregate == ProcessColumnAggregate.Sum && double.IsFinite(_values[i]))
+        {
+            return SubtreeToolTip(column, i);
         }
 
         if (IsGroup && Count > 1 && (spec.IsText ? _texts[i] is null : double.IsNaN(_values[i])) &&
@@ -491,6 +524,15 @@ public sealed class ProcessRowViewModel : INotifyPropertyChanged
         return spec.IsText && column != ProcessColumn.Name ? _texts[i] : null;
     }
 
+    private string SubtreeToolTip(ProcessColumn column, int index)
+    {
+        var self = ProcessColumns.Value(column, Process, _context.Table.Snapshot, _context.PackagePowerWatts);
+        var selfText = ProcessColumns.Format(column, self, null, _context.Formatter, _context.Now);
+        var totalText = ProcessColumns.Format(column, _values[index], null, _context.Formatter, _context.Now);
+        return string.Create(CultureInfo.InvariantCulture,
+            $"Subtree total ({Count} processes): {totalText} · Self: {selfText}");
+    }
+
     /// <summary>
     /// Loads a freshly built row (same table) and raises change notifications for what changed. Every value is
     /// copied, so afterwards this row reads exactly like the spec.
@@ -502,6 +544,8 @@ public sealed class ProcessRowViewModel : INotifyPropertyChanged
         var oldContext = _context;
         var oldProcess = Process;
         var old = (Count, Depth, IsGroup, IsExpandable, IsExpanded, Status);
+        var oldIsSubtreeSum = IsSubtreeSum;
+        var oldMilestone = Milestone;
         var identityChanged = IsGroup != spec.IsGroup || (spec.IsGroup
             ? !string.Equals(oldProcess.GroupKey, entry.Main.GroupKey, StringComparison.Ordinal)
             : oldProcess.ProcessId != entry.Main.ProcessId || oldProcess.StartTimeTicks != entry.Main.StartTimeTicks);
@@ -514,6 +558,7 @@ public sealed class ProcessRowViewModel : INotifyPropertyChanged
         IsExpandable = spec.IsExpandable;
         IsExpanded = spec.IsExpanded;
         Status = spec.Status;
+        Milestone = spec.Milestone;
         if (identityChanged)
         {
             _key = null;
@@ -552,7 +597,7 @@ public sealed class ProcessRowViewModel : INotifyPropertyChanged
             changed |= ProcessColumns.Bit(ProcessColumn.MemoryTrend);
         }
 
-        if (!oldContext.FormatsLike(context))
+        if (!oldContext.FormatsLike(context) || oldContext.SumSubtrees != context.SumSubtrees)
         {
             changed = ProcessColumns.AllColumns;
         }
@@ -589,6 +634,21 @@ public sealed class ProcessRowViewModel : INotifyPropertyChanged
         if (oldContext.ShowExpanders != context.ShowExpanders)
         {
             Raise(ShowExpanderArgs);
+        }
+
+        if (oldContext.ShowMilestoneRail != context.ShowMilestoneRail)
+        {
+            Raise(ShowMilestoneRailArgs);
+        }
+
+        if (oldMilestone != Milestone || oldContext.SortColumn != context.SortColumn)
+        {
+            Raise(MilestoneArgs);
+        }
+
+        if (oldIsSubtreeSum != IsSubtreeSum)
+        {
+            Raise(IsSubtreeSumArgs);
         }
 
         if (!ReferenceEquals(oldContext.Layout, context.Layout))
@@ -802,6 +862,28 @@ internal sealed class ProcessAggregate
         };
     }
 
+    /// <summary>
+    /// Adds a child subtree's process count and additive (<see cref="ProcessColumnAggregate.Sum"/>) values into this
+    /// tree node. Identity and non-additive columns stay this process's own. Finite values accumulate even if another
+    /// descendant is NaN (e.g., a freshly spawned process on its first sample); if no process in the subtree has a
+    /// finite value, the column stays NaN.
+    /// </summary>
+    public void RollUpSubtree(ProcessAggregate child, in ProcessReadContext read)
+    {
+        Count += child.Count;
+        for (var bits = read.Active & SumColumns; bits != 0; bits &= bits - 1)
+        {
+            var i = BitOperations.TrailingZeroCount(bits);
+            var childValue = child.Values[i];
+            if (!double.IsFinite(childValue))
+            {
+                continue;
+            }
+
+            Values[i] = double.IsFinite(Values[i]) ? Values[i] + childValue : childValue;
+        }
+    }
+
     private static readonly ulong MainColumns = Columns(ProcessColumnAggregate.Main);
     private static readonly ulong SumColumns = Columns(ProcessColumnAggregate.Sum);
     private static readonly ulong NoneColumns = Columns(ProcessColumnAggregate.None);
@@ -865,6 +947,9 @@ public sealed partial class ProcessTableViewModel : ObservableObject
     /// <summary>Raised when the selected row changed to another row (not when the same row was rebuilt).</summary>
     public event Action? SelectionChanged;
 
+    /// <summary>Raised when a process was programmatically selected and should be scrolled into view.</summary>
+    public event Action<ProcessRowViewModel>? ScrollRequested;
+
     /// <summary>
     /// The rows in display order. One collection for the table's lifetime whose row objects are reloaded in place on
     /// every update (rows are added or removed only at the end), so the list keeps its containers.
@@ -882,8 +967,22 @@ public sealed partial class ProcessTableViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(GroupByApplication), nameof(IsFlat), nameof(IsGrouped), nameof(IsTree),
-        nameof(ShowExpanders))]
+        nameof(ShowExpanders), nameof(CanShowMilestones), nameof(ShowMilestoneRail))]
     public partial ProcessListMode Mode { get; set; } = ProcessListMode.Grouped;
+
+    /// <summary>
+    /// In tree mode, roll up additive columns (CPU, memory, I/O, threads, handles, …) across each node and all its
+    /// descendants, and sort siblings by that subtree total. Off by default so each tree node shows its own values.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool SumSubtrees { get; set; }
+
+    /// <summary>
+    /// Show the left-side value-threshold milestone ruler when sorting by a numeric column in flat or grouped mode.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowMilestoneRail))]
+    public partial bool ShowMilestones { get; set; }
 
     /// <summary>Whether groups can be expanded to their processes (the Processes page); the Overview keeps one row per group.</summary>
     [ObservableProperty]
@@ -945,6 +1044,12 @@ public sealed partial class ProcessTableViewModel : ObservableObject
     /// <summary>Rows reserve an expander column (tree mode, or groups that expand); the name header lines up with it.</summary>
     public bool ShowExpanders => Mode == ProcessListMode.Tree || (Mode == ProcessListMode.Grouped && AllowExpand);
 
+    /// <summary>The current view mode and sort column support value-threshold milestones.</summary>
+    public bool CanShowMilestones => Mode != ProcessListMode.Tree && ProcessMilestones.Supports(SortColumn);
+
+    /// <summary>The left-side value-threshold milestone ruler is currently shown.</summary>
+    public bool ShowMilestoneRail => ShowMilestones && CanShowMilestones;
+
     public string NameHeader => Headers.Name.Text;
     public string PidHeader => Headers.Pid.Text;
     public string CpuHeader => Headers.Cpu.Text;
@@ -1000,6 +1105,8 @@ public sealed partial class ProcessTableViewModel : ObservableObject
         OnPropertyChanged(nameof(IsPidSorted));
         OnPropertyChanged(nameof(IsCpuSorted));
         OnPropertyChanged(nameof(IsMemorySorted));
+        OnPropertyChanged(nameof(CanShowMilestones));
+        OnPropertyChanged(nameof(ShowMilestoneRail));
         Rebuild();
     }
 
@@ -1095,12 +1202,27 @@ public sealed partial class ProcessTableViewModel : ObservableObject
         var row = Rows.FirstOrDefault(r => !r.IsGroup && r.ProcessId == processId) ??
             Rows.FirstOrDefault(r => r.ProcessId == processId);
         SelectedRow = row;
+        if (row is not null)
+        {
+            ScrollRequested?.Invoke(row);
+        }
+
         return row is not null;
     }
 
     partial void OnFilterTextChanged(string value) => Rebuild();
 
     partial void OnModeChanged(ProcessListMode value) => Rebuild();
+
+    partial void OnSumSubtreesChanged(bool value)
+    {
+        if (Mode == ProcessListMode.Tree)
+        {
+            Rebuild();
+        }
+    }
+
+    partial void OnShowMilestonesChanged(bool value) => Rebuild();
 
     partial void OnAllowExpandChanged(bool value) => Rebuild();
 
@@ -1256,11 +1378,23 @@ public sealed partial class ProcessTableViewModel : ObservableObject
             }
         }
 
-        var context = Context(_entries, showExpanders: false);
+        var showMilestones = ShowMilestoneRail;
+        var context = Context(_entries, showExpanders: false, sumSubtrees: false, showMilestoneRail: showMilestones);
         _entries.Sort(_compare);
+        var previousBand = int.MinValue;
+        var sortIndex = (int)SortColumn;
+        var networkUnit = Formatter.NetworkUnit;
         foreach (var entry in _entries)
         {
-            _specs.Add(new ProcessRowSpec(entry, 0, false, false, false, StatusOf(entry)));
+            var milestone = ProcessMilestone.None;
+            if (showMilestones)
+            {
+                var band = ProcessMilestones.BandOf(SortColumn, entry.Values[sortIndex], networkUnit);
+                milestone = ProcessMilestones.MarkerFor(SortColumn, networkUnit, SortDescending, band, previousBand);
+                previousBand = band;
+            }
+
+            _specs.Add(new ProcessRowSpec(entry, 0, false, false, false, StatusOf(entry), milestone));
         }
 
         return context;
@@ -1298,13 +1432,25 @@ public sealed partial class ProcessTableViewModel : ObservableObject
             }
         }
 
-        var context = Context(_entries, showExpanders: AllowExpand);
+        var showMilestones = ShowMilestoneRail;
+        var context = Context(_entries, showExpanders: AllowExpand, sumSubtrees: false, showMilestoneRail: showMilestones);
         _entries.Sort(_compare);
+        var previousBand = int.MinValue;
+        var sortIndex = (int)SortColumn;
+        var networkUnit = Formatter.NetworkUnit;
         foreach (var group in _entries)
         {
+            var milestone = ProcessMilestone.None;
+            if (showMilestones)
+            {
+                var band = ProcessMilestones.BandOf(SortColumn, group.Values[sortIndex], networkUnit);
+                milestone = ProcessMilestones.MarkerFor(SortColumn, networkUnit, SortDescending, band, previousBand);
+                previousBand = band;
+            }
+
             var expandable = AllowExpand && group.Count > 1;
             var expanded = expandable && _expandedGroups.Contains(group.Main.GroupKey);
-            _specs.Add(new ProcessRowSpec(group, 0, true, expandable, expanded, StatusOf(group)));
+            _specs.Add(new ProcessRowSpec(group, 0, true, expandable, expanded, StatusOf(group), milestone));
             if (!expanded)
             {
                 continue;
@@ -1379,7 +1525,29 @@ public sealed partial class ProcessTableViewModel : ObservableObject
             }
         }
 
-        var context = Context(_entries, showExpanders: true);
+        var sumSubtrees = SumSubtrees;
+        if (sumSubtrees)
+        {
+            var rolledUp = new HashSet<int>(_entries.Count);
+            var visiting = new HashSet<int>();
+            foreach (var root in roots)
+            {
+                RollUpTree(root, children, rolledUp, visiting);
+            }
+
+            if (rolledUp.Count < _entries.Count)
+            {
+                foreach (var entry in _entries)
+                {
+                    if (!rolledUp.Contains(entry.Main.ProcessId))
+                    {
+                        RollUpTree(entry, children, rolledUp, visiting);
+                    }
+                }
+            }
+        }
+
+        var context = Context(_entries, showExpanders: true, sumSubtrees: sumSubtrees, showMilestoneRail: false);
         var visited = new HashSet<int>();
         roots.Sort(_compare);
         foreach (var root in roots)
@@ -1399,6 +1567,34 @@ public sealed partial class ProcessTableViewModel : ObservableObject
         }
 
         return context;
+    }
+
+    private void RollUpTree(ProcessAggregate entry, Dictionary<int, List<ProcessAggregate>> children,
+        HashSet<int> rolledUp, HashSet<int> visiting)
+    {
+        var pid = entry.Main.ProcessId;
+        if (!rolledUp.Add(pid))
+        {
+            return;
+        }
+
+        visiting.Add(pid);
+        if (children.TryGetValue(pid, out var list))
+        {
+            foreach (var child in list)
+            {
+                var childPid = child.Main.ProcessId;
+                if (visiting.Contains(childPid))
+                {
+                    continue;
+                }
+
+                RollUpTree(child, children, rolledUp, visiting);
+                entry.RollUpSubtree(child, _read);
+            }
+        }
+
+        visiting.Remove(pid);
     }
 
     private void AddTreeRows(ProcessAggregate entry, int depth, Dictionary<int, List<ProcessAggregate>> children,
@@ -1455,7 +1651,8 @@ public sealed partial class ProcessTableViewModel : ObservableObject
         return byPid;
     }
 
-    private ProcessRowContext Context(List<ProcessAggregate> entries, bool showExpanders)
+    private ProcessRowContext Context(List<ProcessAggregate> entries, bool showExpanders, bool sumSubtrees,
+        bool showMilestoneRail)
     {
         var maxima = new double[ProcessColumns.Count];
         foreach (var entry in entries)
@@ -1475,8 +1672,8 @@ public sealed partial class ProcessTableViewModel : ObservableObject
             }
         }
 
-        return new ProcessRowContext(this, Formatter, _snapshot.Fields, Layout, showExpanders, maxima,
-            PackagePowerWatts, _read.Active, _snapshot.Time);
+        return new ProcessRowContext(this, Formatter, _snapshot.Fields, Layout, showExpanders, sumSubtrees,
+            showMilestoneRail, SortColumn, maxima, PackagePowerWatts, _read.Active, _snapshot.Time);
     }
 
     private ProcessStatus StatusOf(ProcessAggregate entry)

@@ -43,6 +43,10 @@
     <Style Selector="Button.header.indented">
       <Setter Property="Padding" Value="16,0,0,0" />
     </Style>
+    <!-- Stretch row content to the full row height so the milestone rail runs unbroken between rows. -->
+    <Style Selector="ListBox#RowList ListBoxItem">
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
   </UserControl.Styles>
 
   <DockPanel>
@@ -63,7 +67,14 @@
             BorderThickness="0,1">
       <!-- Scrolled sideways with the rows (OnRowsScrolled); its own bar stays hidden. -->
       <ScrollViewer x:Name="HeaderScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
-        <proc:ProcessHeaderPanel x:Name="HeaderColumns" Table="{Binding}" />
+        <DockPanel>
+          <Border x:Name="MilestoneHeaderSpacer" DockPanel.Dock="Left" Width="64" Margin="0,0,16,0"
+                  IsVisible="{Binding ShowMilestoneRail}">
+            <TextBlock Classes="micro muted" Text="BAND" HorizontalAlignment="Right" VerticalAlignment="Center"
+                       Margin="0,0,11,0" Opacity="0.7" />
+          </Border>
+          <proc:ProcessHeaderPanel x:Name="HeaderColumns" Table="{Binding}" />
+        </DockPanel>
       </ScrollViewer>
     </Border>
 
@@ -72,28 +83,33 @@
              ScrollViewer.HorizontalScrollBarVisibility="Auto">
       <ListBox.ItemTemplate>
         <DataTemplate DataType="vm:ProcessRowViewModel">
-          <Panel>
-            <!-- Status dot in the row's left margin, so names stay aligned. -->
-            <Ellipse Classes="status" Classes.hot="{Binding IsHot}" IsVisible="{Binding HasStatus}"
-                     HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-10,0,0,0" />
-            <!-- The name cell is a control; every other column is drawn by the row panel from the row's values. -->
-            <proc:ProcessRowPanel>
-              <DockPanel Margin="{Binding Indent}">
-                <Button DockPanel.Dock="Left" Classes="flat expander" IsVisible="{Binding ShowExpanderSlot}"
-                        AutomationProperties.Name="{Binding Name, StringFormat='Expand or collapse {0}'}"
-                        IsHitTestVisible="{Binding IsExpandable}" Command="{Binding ToggleExpandCommand}"
-                        CommandParameter="{Binding}">
-                  <Path Classes="chevron" Classes.expanded="{Binding IsExpanded}" IsVisible="{Binding IsExpandable}"
-                        Data="M2,0.5 L5.5,4 L2,7.5" />
-                </Button>
-                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
-                  <Run Text="{Binding Name}" />
-                  <Run Text="{Binding CountText}" FontFamily="{StaticResource Helm.Font.Mono}"
-                       FontSize="{StaticResource Helm.FontSize.Micro}" Foreground="{StaticResource Helm.Brush.Text.Muted}" />
-                </TextBlock>
-              </DockPanel>
-            </proc:ProcessRowPanel>
-          </Panel>
+          <DockPanel>
+            <proc:ProcessMilestoneGutter DockPanel.Dock="Left" Width="64" Margin="0,0,16,0"
+                                         IsVisible="{Binding ShowMilestoneRail}" />
+            <Panel>
+              <!-- Status dot in the row's left margin, so names stay aligned. -->
+              <Ellipse Classes="status" Classes.hot="{Binding IsHot}" IsVisible="{Binding HasStatus}"
+                       HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-10,0,0,0" />
+              <!-- The name cell is a control; every other column is drawn by the row panel from the row's values. -->
+              <proc:ProcessRowPanel>
+                <DockPanel Margin="{Binding Indent}">
+                  <Button DockPanel.Dock="Left" Classes="flat expander" VerticalAlignment="Center"
+                          IsVisible="{Binding ShowExpanderSlot}"
+                          AutomationProperties.Name="{Binding Name, StringFormat='Expand or collapse {0}'}"
+                          IsHitTestVisible="{Binding IsExpandable}" Command="{Binding ToggleExpandCommand}"
+                          CommandParameter="{Binding}">
+                    <Path Classes="chevron" Classes.expanded="{Binding IsExpanded}" IsVisible="{Binding IsExpandable}"
+                          Data="M2,0.5 L5.5,4 L2,7.5" />
+                  </Button>
+                  <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
+                    <Run Text="{Binding Name}" />
+                    <Run Text="{Binding CountText}" FontFamily="{StaticResource Helm.Font.Mono}"
+                         FontSize="{StaticResource Helm.FontSize.Micro}" Foreground="{StaticResource Helm.Brush.Text.Muted}" />
+                  </TextBlock>
+                </DockPanel>
+              </proc:ProcessRowPanel>
+            </Panel>
+          </DockPanel>
         </DataTemplate>
       </ListBox.ItemTemplate>
     </ListBox>
